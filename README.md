@@ -8,6 +8,10 @@
 そこで出て話せるようにする道具です。最初に出た1台が繋がり、ほかは鳴り止みます。通話は録音もできます（**既定は切**・使う人の責任で入れる＝下の「録音」）。
 PC と受信端末を合わせて、画面では「接続先」と呼びます。
 
+### 名前の由来
+「つむぎ」は、糸を紡ぐ「紡ぎ」と、その糸で織る絹織物「紬（つむぎ）」から取りました。離れた所にある電話と PC・別の電話を、一本の糸を紡いでつなぐように、着信を受け渡すアプリという意味です。
+アイコンは、縦糸と横糸を交互にくぐらせた平織りの「井桁（いげた）」です。墨の縦糸が回線の電話、朱の横糸が受け手で、糸が交わる所が「つながって話せる」所を表しています。
+
 - 回線の電話のアプリ … `android-callbridge/`（`src/`・Gradle を使わない `build.sh`）
 - PC の受け手（Windows） … `android-callbridge/pc/`（画面は日本語だけ）
 - 中継 … `android-callbridge/relay/`（Android の受信端末を使う時に要る・回線の電話が外に居る時も。PC の受け手だけなら要らない）
@@ -97,6 +101,10 @@ LINE・WhatsApp・Telegram の音声通話を受け手へ取り次ぐ機能が�
 Tsumugi forwards incoming calls on an Android phone (the **line phone**, called the "base phone" on screen) to a **PC** or **other Android phones (receivers, called "handsets" on screen)** on the same network (same Wi-Fi or Tailscale),
 so you can answer and talk there. The first device to answer gets the call; the others stop ringing. Calls can also be recorded
 (**off by default** — you turn it on and you are responsible for it; see "Recording"). PCs and handsets together are called "devices" on screen.
+
+### About the name
+"Tsumugi" comes from the Japanese *tsumugi* (紡ぎ), spinning thread, and *tsumugi* (紬), a traditional silk woven from that thread. Like spinning a single thread between them, the app passes your calls between a phone and your PC or another phone.
+The icon is an *igeta* (井桁) plain weave: two black warp threads (the line phone) and two vermilion weft threads (the receivers) passing over and under each other; where the threads cross is where you are connected and can talk.
 
 - Line phone app … `android-callbridge/` (`src/`, Gradle-free `build.sh`)
 - PC receiver (Windows) … `android-callbridge/pc/` (its window is Japanese only)
