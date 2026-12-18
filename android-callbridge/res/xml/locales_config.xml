@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2026-11-28: 13 以上の電話の設定の「アプリの言語」に出す言語（画面の字は res/values＝英語・res/values-ja＝日本語） -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en" />
+    <locale android:name="ja" />
+</locale-config>

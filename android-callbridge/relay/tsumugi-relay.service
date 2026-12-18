@@ -1,0 +1,14 @@
+[Unit]
+Description=つむぎの中継（android-callbridge/relay・言葉は PROTOCOL-relay.md）
+
+[Service]
+ExecStart=/usr/bin/python3 %h/callbridge-relay/relay.py --public
+Restart=always
+RestartSec=3
+# 設定の値が変な時（終了コード 2）は起こし直さない＝journal に訳が1回残る
+RestartPreventExitStatus=2
+# 待ち 1024＋役の決まっていない線 256＋呼び出し待ち・素通し 1024 組×2（＝3,328）が入る数
+LimitNOFILE=8192
+
+[Install]
+WantedBy=default.target

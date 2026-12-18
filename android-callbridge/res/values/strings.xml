@@ -1,0 +1,679 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Screen text (English = the default for any phone that is not Japanese). Japanese is ../values-ja/strings.xml (same keys and placeholders).
+     Writing rules: 設計メモ（非公開） section 4 (checked by txtgen.sh). The app name is in brand.xml (written by pc/brand.py). -->
+<resources>
+    <string name="dial_entry_label">Call with Tsumugi</string>
+
+    <!-- ==== MainActivity and Home (home, call, QR, appearance, setup) ==== -->
+    <string name="lay_auto_name">Layout %1$d</string>
+    <string name="lay_1_name">1 Bottom tabs (like Google Phone)</string>
+    <string name="lay_2_name">2 Groups (like Settings)</string>
+    <string name="lay_3_name">3 Floating call button (like a messenger)</string>
+    <string name="grp_this_phone">This device</string>
+    <string name="grp_history">History</string>
+
+    <string name="m_back">‹ Back</string>
+    <string name="m_close">Close</string>
+    <string name="m_cancel">Cancel</string>
+    <string name="m_next">Next ›</string>
+    <string name="m_settings">Settings</string>
+    <string name="m_settings_close">Close settings</string>
+    <string name="m_none_yet">Nothing yet</string>
+    <string name="m_sep">&#160;·&#160;</string>
+    <string name="m_when_line">%1$s · %2$s</string>
+    <string name="m_added">Added %1$s</string>
+    <string name="m_adding">Adding %1$s…</string>
+    <string name="m_add_failed">Couldn\'t add it</string>
+    <string name="m_incoming">Unknown caller</string>
+    <string name="m_peer">Other party</string>
+    <string name="m_call_generic">Call</string>
+
+    <string name="m_tab_history">History</string>
+    <string name="m_tab_dial">Call</string>
+    <string name="m_tab_links">Devices</string>
+    <string name="m_tab_now">(current)</string>
+
+    <string name="m_parent_self">This phone (base phone)</string>
+    <string name="m_parent_power">Battery %1$s · Signal %2$s</string>
+    <string name="m_parent_none">Not linked to a base phone yet</string>
+    <string name="m_parent_many">%1$s and %2$d more</string>
+    <string name="m_parent_off">Answer on this device: Off</string>
+    <string name="m_parent_on">Answer on this device: On</string>
+    <string name="m_signal_strong">strong</string>
+    <string name="m_signal_good">good</string>
+    <string name="m_signal_weak">weak</string>
+    <string name="m_signal_none">none</string>
+
+    <string name="m_recv_switch">Answer on this device</string>
+    <string name="m_recv_up">Connected (calls will ring here)</string>
+    <string name="m_recv_direct">Waiting directly (no relay; calls will ring here)</string>
+    <string name="m_recv_wait">Waiting for Wi-Fi (waits on an allowed network)</string>
+    <string name="m_recv_down">Not connected (reconnecting by itself)</string>
+    <string name="m_recv_off_hint">Turn on to ring this device when the base phone gets a call</string>
+    <string name="m_ready_battery_one">Waiting may stop: battery optimization is on (%1$d step left) ›</string>
+    <string name="m_ready_battery_other">Waiting may stop: battery optimization is on (%1$d steps left) ›</string>
+    <string name="m_ready_left_one">%1$d setup step left ›</string>
+    <string name="m_ready_left_other">%1$d setup steps left ›</string>
+    <string name="m_ready_no_line">Not linked to a base phone yet (add one in Settings) ›</string>
+    <string name="m_ring_off">Don\'t ring</string>
+    <string name="m_battery_cant_open">Can\'t open the battery window. In Android Settings › Apps › %1$s › Battery, turn off optimization</string>
+
+    <string name="m_state_no_targets">Add devices and calls will ring there too</string>
+    <string name="m_state_away_one">Away from the allowed network. Calls ring on %1$d device</string>
+    <string name="m_state_away_other">Away from the allowed network. Calls ring on %1$d devices</string>
+    <string name="m_state_ready_one">Ready. Calls ring on %1$d device</string>
+    <string name="m_state_ready_other">Ready. Calls ring on %1$d devices</string>
+    <string name="m_autostart_cant_open">Can\'t open the settings page. Turn on Settings › Apps › %1$s › Autostart</string>
+    <string name="m_setup_card">First setup</string>
+    <string name="m_shizuku_missing">Shizuku is not installed</string>
+    <string name="m_shizuku_cant_open">Can\'t open Shizuku</string>
+    <string name="m_shizuku_cant_ask">Can\'t ask Shizuku</string>
+    <string name="m_no_camera">No camera permission, so the QR code can\'t be scanned</string>
+    <string name="m_no_mic_dial">No microphone permission, so you can\'t call</string>
+
+    <string name="m_targets">Devices</string>
+    <string name="m_targets_none">None yet. Add one in ⚙ › Devices › + Add with QR</string>
+    <string name="m_calls">Recent calls</string>
+    <string name="m_history">History</string>
+    <string name="m_reach_ok">Connected</string>
+    <string name="m_reach_far">Relay unreachable</string>
+    <string name="m_reach_via_relay">Via relay</string>
+    <string name="m_reach_no">Offline</string>
+    <string name="m_kind_pc">PC</string>
+    <string name="m_kind_phone_direct">Phone (direct)</string>
+    <string name="m_kind_phone_relay">Phone (via relay)</string>
+    <string name="m_kind_line_direct">Base phone (direct)</string>
+    <string name="m_kind_line_relay">Base phone (via relay)</string>
+    <string name="m_rec_ok">Recorded</string>
+    <string name="m_rec_silent">Recording is silent</string>
+    <string name="m_talked_on_base">Talked on the base phone</string>
+    <string name="m_ring_cant_open">Can\'t open the call screen</string>
+    <string name="m_call_back">Call back</string>
+    <string name="m_call_back_row">Call back ›</string>
+    <string name="m_links_edit">Add or change in ⚙ ›</string>
+    <string name="m_links_none">None yet. Add one in ⚙</string>
+
+    <string name="m_qr_add">+ Add with QR</string>
+    <string name="m_qr_close">Close the QR page</string>
+    <string name="m_qr_title">Add a device with QR</string>
+    <string name="m_qr_help">Scan the QR code from \"Add a phone\" in the %1$s window on the PC, or from \"+ Add to a base phone\" on a handset (on the same Wi-Fi, or Tailscale)</string>
+    <string name="m_qr_not_ours">This is not a %1$s QR code</string>
+    <string name="m_pair_no_handset">Can\'t reach the handset (scan while on the same Wi-Fi as the handset)</string>
+    <string name="m_pair_no_relay">Can\'t reach the relay (scan while on the same Wi-Fi, or Tailscale)</string>
+    <string name="m_pair_no_pc">Can\'t connect to the PC (scan while on the same Wi-Fi as the PC, or on Tailscale)</string>
+    <string name="m_relay_offline">The handset isn\'t waiting for calls (turn on \"Answer on this device\" in %1$s on the handset)</string>
+    <string name="m_relay_timeout">The handset doesn\'t answer (check that its network is connected)</string>
+    <string name="m_handset_busy">The handset is on a call. Scan again when it is done</string>
+    <string name="m_relay_rate">Too many tries. Wait about a minute and try again</string>
+    <string name="m_relay_full">The relay is busy. Wait a moment and try again</string>
+    <string name="m_relay_other">Couldn\'t reach the handset. Scan again</string>
+    <string name="m_refused_code">The QR code has expired. Show a new one on the handset</string>
+    <string name="m_refused_version">The app versions on the handset and this phone don\'t match (update both)</string>
+    <string name="m_refused_other">The handset refused</string>
+
+    <string name="m_pair_title">Add to a base phone</string>
+    <string name="m_pair_help">On the base phone (the phone that gets the calls), open %1$s, tap ⚙ › Devices › + Add with QR, and scan this</string>
+    <string name="m_pair_qr">Pairing QR code</string>
+    <string name="m_pair_again">Show again</string>
+    <string name="m_pair_no_relay_host">No relay address. Enter it in ⚙ › Answer on this device › Relay addresses, then add</string>
+    <string name="m_pair_no_direct">Not on an allowed network, so a direct QR code can\'t be shown (showing a relay QR code)</string>
+    <string name="m_pair_mode_direct">Connect: direct (relay as backup) · tap for relay</string>
+    <string name="m_pair_mode_relay">Connect: via relay · tap for direct</string>
+    <string name="m_pair_qr_failed">Couldn\'t make the QR code</string>
+    <string name="m_pair_expired">Time is up</string>
+    <string name="m_pair_left">%1$d:%2$02d left</string>
+
+    <string name="m_dial">Call</string>
+    <string name="m_dial_row">Call ›</string>
+    <string name="m_dial_number">Enter a number</string>
+    <string name="m_dial_number_hint">With area code, no hyphens</string>
+    <string name="m_dial_number_empty">Enter a number</string>
+    <string name="m_dial_contacts">From contacts</string>
+    <string name="m_dial_pick_contact">Choose from Contacts</string>
+    <string name="m_dial_find_hint">Search by name</string>
+    <string name="m_dial_from_history">Call back from history</string>
+    <string name="m_dial_history_none">No calls to call back in the last 24 hours</string>
+    <string name="m_dial_not_allowed">The base phone doesn\'t allow calls from this device (allow it in ⚙ › Devices in Tsumugi on the base phone)</string>
+    <string name="m_dial_need_recv">Turn on \"Answer on this device\" and link a base phone</string>
+    <string name="m_dial_line">Line: %1$s (calls go out from its SIM)</string>
+    <string name="m_dial_reach_wait">Checking that the base phone can be reached</string>
+    <string name="m_dial_reach_ok">The base phone can be reached</string>
+    <string name="m_dial_reach_far">Can\'t reach the relay (works on the same Wi-Fi, or Tailscale)</string>
+    <string name="m_contacts_no_perm">No permission to read contacts (tap to allow)</string>
+    <string name="m_contacts_cant_read">Can\'t read contacts</string>
+    <string name="m_contacts_none">Not found</string>
+    <string name="m_contacts_picker_none">No Contacts app found</string>
+    <string name="m_contacts_pick_fail">Couldn\'t get the phone number</string>
+    <string name="m_check_title">Call this person</string>
+    <string name="m_check_from_history">From the call history (the base phone keeps the number)</string>
+    <string name="m_check_line">Line: %1$s</string>
+    <string name="m_dial_go">Call</string>
+    <string name="m_no_number_found">No phone number found</string>
+
+    <string name="m_set_sec_call">Calls and connections</string>
+    <string name="m_set_sec_app">Appearance and app</string>
+    <string name="m_grp_try">Recording and tests</string>
+    <string name="m_grp_recv">Answer on this device</string>
+    <string name="m_grp_look">Appearance</string>
+    <string name="m_grp_fix">Feedback and bug report</string>
+    <string name="m_grp_app">About app</string>
+    <string name="m_look_layout">Layout</string>
+    <string name="m_look_look">Theme</string>
+    <string name="m_look_lang">Language</string>
+    <string name="m_look_material">Material</string>
+    <string name="m_look_washi">Washi paper</string>
+    <string name="m_look_dark">Dark</string>
+    <string name="m_lang_auto">Auto</string>
+    <string name="m_lang_ja_endonym">日本語</string>
+    <string name="m_lang_en_endonym">English</string>
+    <string name="m_setup_open">Open initial setup ›</string>
+
+    <string name="m_su_title">%1$s setup</string>
+    <string name="m_su_later">Later</string>
+    <string name="m_su_later_row">Later (open again from ⚙ › Appearance)</string>
+    <string name="m_su_done">Done · go to the home screen ›</string>
+    <string name="m_su_lead">Finish the steps from the top and calls will ring on this phone too. Each step is checked from the phone\'s current state</string>
+    <string name="m_su_role">Role of this phone</string>
+    <string name="m_su_role_recv">Handset</string>
+    <string name="m_su_role_line">Base phone</string>
+    <string name="m_su_step_done">Done</string>
+    <string name="m_su_fix">Allow ›</string>
+    <string name="m_su_pair">Link to the base phone</string>
+    <string name="m_su_pair_sub">In Tsumugi on the base phone, tap \"+ Add with QR\" and scan this phone\'s QR code</string>
+    <string name="m_su_pair_done">Linked to %1$s</string>
+    <string name="m_su_pair_go">Show QR ›</string>
+    <string name="m_su_notif">Notifications and lock screen</string>
+    <string name="m_su_notif_sub">Shows incoming calls, also on the locked screen</string>
+    <string name="m_su_mic">Microphone</string>
+    <string name="m_su_mic_sub">Used to answer and talk on this phone</string>
+    <string name="m_su_battery">Turn off battery optimization</string>
+    <string name="m_su_battery_sub">Otherwise waiting for calls may stop</string>
+    <string name="m_su_try">Test call</string>
+    <string name="m_su_try_sub">Have someone call the base phone once and check that this phone rings</string>
+    <string name="m_su_shizuku">Install Shizuku</string>
+    <string name="m_su_shizuku_sub">A separate app used to pass call audio to other devices</string>
+    <string name="m_su_shizuku_go">Get it ›</string>
+    <string name="m_su_no_browser">Can\'t open the page</string>
+    <string name="m_su_adb">Connect with wireless debugging</string>
+    <string name="m_su_adb_sub">Start it in the Shizuku app with \"Wireless debugging\" (on Wi-Fi)</string>
+    <string name="m_su_adb_go">Open Shizuku ›</string>
+    <string name="m_su_perm">Permissions</string>
+    <string name="m_su_perm_sub">Shizuku permission, and the phone permission to know about calls</string>
+    <string name="m_su_perm_go">Allow ›</string>
+    <string name="m_su_targets">Add handsets and PCs</string>
+    <string name="m_su_targets_sub">Scan the QR code shown on a handset or PC</string>
+    <string name="m_su_targets_n_one">Added %1$d device</string>
+    <string name="m_su_targets_n_other">Added %1$d devices</string>
+    <string name="m_test_band">(test) Version 9.9 is available · tap to update</string>
+
+    <!-- ==== MainActivity settings ==== -->
+    <!-- Group list and pages -->
+    <string name="m_set_open_desc">%1$s (tap to open)</string>
+    <string name="m_set_back_desc">Close %1$s and go back to settings</string>
+    <string name="m_set_sum_none">None yet</string>
+    <string name="m_set_sum_count_one">%1$d device</string>
+    <string name="m_set_sum_count_other">%1$d devices</string>
+    <string name="m_set_sum_off">Off</string>
+    <string name="m_set_sum_setup_left_one">On · %1$d to set up</string>
+    <string name="m_set_sum_setup_left_other">On · %1$d to set up</string>
+    <string name="m_set_sum_up">On · connected</string>
+    <string name="m_set_sum_direct">On · waiting directly</string>
+    <string name="m_set_sum_on">On</string>
+    <string name="m_set_sum_try">Recording: %1$s</string>
+    <string name="m_set_sum_look">%1$s · %2$s</string>
+    <string name="m_set_sum_fix">Available on an allowed network</string>
+    <!-- Devices -->
+    <string name="m_set_pcs_none">None yet. Scan the QR code shown by \"Add a phone\" in the %1$s window on the PC, or by \"+ Add to a base phone\" on a handset, with \"+ Add with QR\" below</string>
+    <string name="m_set_pcs_desc">Devices = the PCs and phones that ring for calls to this phone. When this phone is not on an allowed network, only the ones set to \"Ring when away\" ring (the same goes for calls from handsets)</string>
+    <string name="m_set_remove">Remove</string>
+    <string name="m_set_remove_again">Tap again to remove</string>
+    <string name="m_set_removed_handset">Removed %1$s (also remove it from the list on the handset)</string>
+    <string name="m_set_removed_pcwin">Removed %1$s (also remove it from the list in the PC window)</string>
+    <string name="m_set_row_phone">%1$s (phone)</string>
+    <string name="m_set_row_pc">%1$s (PC)</string>
+    <string name="m_set_away_on">%1$s will ring even when this phone is away</string>
+    <string name="m_set_away_off">%1$s won\'t ring when this phone is away</string>
+    <string name="m_set_away_row">Ring when away</string>
+    <string name="m_set_via_row">Connect directly (relay only as backup)</string>
+    <string name="m_set_dial_on">%1$s can now make calls through this phone\'s line</string>
+    <string name="m_set_dial_off">Stopped calls from %1$s</string>
+    <string name="m_set_dial_row">Allow calls from this device</string>
+    <string name="m_set_tell">Update handsets</string>
+    <string name="m_set_telling">Updating handsets…</string>
+    <string name="m_set_via_old">Can\'t change: %2$s on %1$s is too old (update the handset to 0.5.9 or later)</string>
+    <string name="m_set_via_net">%1$s isn\'t on an allowed network, so it can\'t wait directly (connect the handset to that network and try again)</string>
+    <string name="m_set_via_busy">%1$s is on a call. Try again later</string>
+    <string name="m_set_via_refused">%1$s refused (%2$s)</string>
+    <string name="m_set_via_unreach">Can\'t reach %1$s. Open %2$s on the handset and try again while on the same network</string>
+    <string name="m_set_via_relay">Connecting to %1$s through the relay</string>
+    <string name="m_set_via_direct">Connecting to %1$s directly (no relay)</string>
+    <string name="m_set_via_direct_backup">Connecting to %1$s directly (while this phone is on the same network. Without Tailscale, the relay stays as a backup for when it\'s away)</string>
+    <string name="m_set_tell_fail">Couldn\'t update handsets (%1$s)</string>
+    <string name="m_set_tell_busy">On a call, so this will be sent later (the next incoming call also sends it)</string>
+    <string name="m_set_tell_none">No handsets to update</string>
+    <string name="m_set_tell_ok_one">Updated %1$d handset</string>
+    <string name="m_set_tell_ok_other">Updated %1$d handsets</string>
+    <string name="m_set_tell_some">Updated %2$d of %1$d handsets (the rest get it with the next incoming call)</string>
+    <!-- Answer on this device -->
+    <string name="m_set_recv_desc">Rings and answers on this device the calls that come to another phone (the base phone = the phone with the SIM)</string>
+    <string name="m_set_recv_row">Answer on this device</string>
+    <string name="m_set_name_head">Name (shown in the base phone\'s list)</string>
+    <string name="m_set_set">Save</string>
+    <string name="m_set_name_done">Name set to \"%1$s\"</string>
+    <string name="m_set_name_fixed">Characters that can\'t be used were replaced with _ (only letters, digits, spaces and _.-)</string>
+    <string name="m_set_ready_head">Setup</string>
+    <string name="m_set_lines_head">Paired base phones</string>
+    <string name="m_set_add_line">+ Add to a base phone</string>
+    <string name="m_set_hosts_desc_def">Usually left alone. Addresses of the relay server (LAN and Tailscale only, separated by \",\"). Default: %1$s</string>
+    <string name="m_set_hosts_desc_none">Usually left alone. Addresses of the relay server (LAN and Tailscale only, separated by \",\"). Default: none (enter one to use a relay)</string>
+    <string name="m_set_hosts_done">Relay addresses changed</string>
+    <string name="m_set_hosts_bad">Only LAN (%1$s) and Tailscale addresses can be used</string>
+    <string name="m_set_hosts_head">Relay addresses</string>
+    <string name="m_set_done">Done</string>
+    <string name="m_set_fix">Set up ›</string>
+    <string name="m_set_open_go">Open ›</string>
+    <string name="m_set_ring_row">Ring on this device</string>
+    <string name="m_set_lines_none">None yet. Show a QR code with the button below and scan it with %1$s on the base phone</string>
+    <string name="m_set_removed_line">Removed %1$s (also remove it from the list on the base phone)</string>
+    <string name="m_set_direct_no_wifi">Not on an allowed network, so it can\'t wait directly</string>
+    <string name="m_set_direct_on">Set to connect directly (also stays on the relay until the base phone connects directly)</string>
+    <string name="m_set_direct_off">Set to go through the relay</string>
+    <string name="m_set_direct_not_waiting">Not waiting directly (not on an allowed network)</string>
+    <string name="m_set_direct_wait">Waiting at %1$s (port %2$d)</string>
+    <string name="m_set_direct_wait_unsure">Waiting at %1$s (port %2$d) · also on the relay until the base phone connects directly</string>
+    <string name="m_set_direct_wait_nots">Waiting at %1$s (port %2$d) · also on the relay for when the base phone is away (no Tailscale, or the base phone hasn\'t learned the Tailscale address yet. It learns it when the Tsumugi screen on the base phone stays open for a minute, or after two incoming calls)</string>
+    <string name="m_set_cant_open_setting">Can\'t open that settings screen. Open it from Android Settings › Apps › %1$s</string>
+    <!-- Recording and tests -->
+    <string name="m_set_try_desc">If \"%1$s records calls answered on a device\" is on, calls connected to your devices (PC or phone) are recorded by %1$s, whoever answers. If \"%1$s also records calls on the base phone\" is on, %1$s also records calls answered on or made from the base phone and LINE calls, and keeps the call recorder app paused (the call recorder app records while the %1$s helper is stopped). When it\'s off, the call recorder app records calls that didn\'t reach your devices and outgoing calls, as before. Files are saved in the same folder (Recordings › Calls), and their names contain the other party\'s name and number. \"Record from call audio\" tests a way of recording, and \"Mute the base phone\'s mic\" tests muting the phone\'s microphone only while talking on a device.</string>
+    <string name="m_set_rec_tell_fail">Couldn\'t tell the helper (%1$s). It will be told when the helper runs</string>
+    <string name="m_set_rec_all">%1$s also records calls on the base phone</string>
+    <string name="m_set_rec_fwd">%1$s records calls answered on a device</string>
+    <string name="m_set_rec_vc">Record from call audio (test)</string>
+    <string name="m_set_mute_mic">Mute the base phone\'s mic (test)</string>
+    <string name="m_set_line_perm_on">Can\'t turn on the LINE watch permission (%1$s)</string>
+    <string name="m_set_line_perm_off">Can\'t turn off the LINE watch permission (%1$s)</string>
+    <string name="m_set_line_row">Pass on LINE calls too (test)</string>
+    <string name="m_set_app_row">Pass on %1$s calls too (test)</string>
+    <string name="m_set_app_perm_on">Can\'t turn on the %1$s watch permission (%2$s)</string>
+    <string name="m_set_app_perm_off">Can\'t turn off the %1$s watch permission (%2$s)</string>
+    <string name="m_set_app_warn_title">Pass on %1$s calls?</string>
+    <string name="m_set_app_warn_body">This feature is still being tested. The terms of use of %1$s may not allow passing calls or notifications on to another device. If your %1$s account is restricted because of this, we can\'t take responsibility. Use it at your own risk.</string>
+    <string name="m_set_app_warn_ok">I understand, turn on</string>
+    <string name="m_set_check">Check</string>
+    <!-- Report a problem -->
+    <string name="m_set_fix_desc">Can be sent while on an allowed network. Used to investigate and fix issues</string>
+    <string name="m_set_fix_hint">e.g. The PC sound is too quiet</string>
+    <string name="m_set_send">Send</string>
+    <string name="m_set_sent">Sent. Thank you</string>
+    <!-- This app and updates -->
+    <string name="m_set_version">Version</string>
+    <string name="m_set_license">Font: BIZ UDPGothic (SIL Open Font License 1.1). Uses Shizuku components (MIT) and ZXing (Apache License 2.0)</string>
+    <string name="m_set_up_auto">Check for updates on startup</string>
+    <string name="m_set_up_check">Check for updates</string>
+    <string name="m_set_up_cant">Can\'t check (%1$s)</string>
+    <string name="m_set_up_new">New version %1$s is available (tap the bar below to update)</string>
+    <string name="m_set_up_latest">This app is up to date (%1$s)</string>
+    <string name="m_set_up_allow">Turn on \"Allow from this source\", then tap again</string>
+    <string name="m_set_up_confirm">Tap \"Install\" on the install screen</string>
+    <string name="m_set_up_downloading">⬇ Downloading %1$d%%</string>
+    <string name="m_set_up_retry">%1$s (tap to try again)</string>
+    <string name="m_set_up_band">⬆ New version %1$s · tap to update</string>
+    <string name="m_set_up_note">When on an allowed network, opening the app checks for a new version (up to once every 6 hours). If Play Protect warns you while installing, tap \"More details\" → \"Install anyway\"</string>
+
+    <!-- ==== Handset, call screen, notifications, app parts ==== -->
+    <!-- Call screen (RingActivity) -->
+    <string name="r_unlock_to_call_back">Unlock to call back</string>
+    <string name="r_cannot_call_back">Can\'t call back anymore</string>
+    <string name="r_not_ringing">No longer ringing</string>
+    <string name="r_no_mic_answer">Can\'t answer without microphone permission</string>
+    <string name="r_no_mic_call_back">Can\'t call back without microphone permission</string>
+    <string name="r_linger_line">%1$s (%2$s)</string>
+    <string name="r_talking_on">On a call via %1$s</string>
+    <string name="r_call_to">Incoming call on %1$s</string>
+    <string name="r_call_back">Call back</string>
+    <string name="ring_call_back_again">Tap again to call</string>
+    <string name="r_answer">Answer</string>
+    <string name="r_close">Close</string>
+    <string name="r_decline">Decline</string>
+    <string name="r_hang_up">Hang up</string>
+    <string name="r_left_toll">%1$s · %2$s</string>
+    <string name="r_speaker">Speaker</string>
+    <string name="r_mute">Mute</string>
+    <!-- End of a call and troubles (Call, TalkService) -->
+    <string name="r_mic_fail_no_call">Couldn\'t start the microphone, so the call wasn\'t made</string>
+    <string name="r_mic_fail_cut">Couldn\'t start the microphone, so the call was ended</string>
+    <string name="r_mic_unusable_cut">The microphone isn\'t available, so the call was ended</string>
+    <string name="r_mic_trouble">Microphone unavailable (the other person hears silence)</string>
+    <string name="r_out_trouble">Audio output unavailable (you can\'t hear the other person)</string>
+    <string name="r_lost">Disconnected</string>
+    <string name="r_stopped">Stopped waiting for calls</string>
+    <string name="r_end_phone">Answered on the base phone</string>
+    <string name="r_end_other">Answered on another device</string>
+    <string name="r_end_done">Call ended</string>
+    <string name="r_end_missed">The caller hung up</string>
+    <string name="r_end_answer_failed">Couldn\'t answer</string>
+    <string name="r_end_video">Ended because it switched to a video call</string>
+    <string name="r_end_f7cut">Sound on this device is off (end the call on the base phone)</string>
+    <string name="r_end_f7video">Video call: continue on the base phone (its camera is off until the call ends)</string>
+    <string name="r_end_f7ring">Video call: answer on the base phone</string>
+    <!-- Setup list (Recv.checks) -->
+    <string name="r_chk_notif">Allow notifications</string>
+    <string name="r_chk_full">Show incoming calls on the lock screen</string>
+    <string name="r_chk_mic">Microphone</string>
+    <string name="r_chk_battery">Turn off battery optimization</string>
+    <string name="r_chk_mi_autostart">Autostart (phone setting)</string>
+    <string name="r_chk_mi_lock">Show on lock screen (phone setting)</string>
+    <string name="r_chk_mi_popup">Open windows from the background (phone setting)</string>
+    <string name="r_chk_mi_float">Floating notifications (phone setting)</string>
+    <string name="r_chk_sony_stamina">STAMINA mode exception (phone setting)</string>
+    <!-- Notification channels -->
+    <string name="n_ch_wait">Standby</string>
+    <string name="n_ch_ring">Incoming calls</string>
+    <string name="n_ch_talk">On a call</string>
+    <string name="n_ch_alert">When standby stops</string>
+    <string name="n_ch_missed">Missed calls (call back)</string>
+    <string name="n_ch_line_wait">Standby for calls from handsets</string>
+    <string name="n_ch_dial">Calls from handsets</string>
+    <string name="n_ch_autostart">When autostart is turned off</string>
+    <!-- Notifications -->
+    <string name="n_missed_text">Incoming call on %1$s · you can call back for %2$d min</string>
+    <string name="n_stopped_title">%1$s stopped waiting for calls</string>
+    <string name="n_stopped_text">Open it to resume standby (turning off battery optimization makes this less likely)</string>
+    <string name="n_wait_up">This phone will also ring for incoming calls</string>
+    <string name="n_wait_wifi">Waits for calls when connected to an allowed network</string>
+    <string name="n_wait_down">Not connected. Reconnecting automatically</string>
+    <string name="n_wait_title">%1$s · waiting for calls</string>
+    <string name="n_talk_title">On a call</string>
+    <string name="n_talk_text">Talking in %1$s</string>
+    <string name="n_line_wait_title">%1$s · waiting for calls from handsets</string>
+    <string name="n_dial_title">%1$s · calling for %2$s</string>
+    <!-- App parts (QrCam, Shell) -->
+    <string name="a_cam_no_back">No rear camera found</string>
+    <string name="a_cam_open_code">Can\'t open the camera (%1$d)</string>
+    <string name="a_cam_open">Can\'t open the camera</string>
+    <string name="a_cam_preview">Can\'t show the camera preview</string>
+    <string name="a_no_shizuku">Shizuku isn\'t running</string>
+    <string name="a_no_grant">No Shizuku permission</string>
+    <string name="a_no_bind">Can\'t start the helper</string>
+    <string name="a_no_hold">The helper of the new version won\'t start during a LINE call (it will start after the call)</string>
+
+    <!-- ==== Core (core/ Words and others) ==== -->
+    <!-- join (Japanese uses "・") and parentheses -->
+    <string name="w_join">%1$s · %2$s</string>
+    <string name="w_paren">%1$s (%2$s)</string>
+
+    <!-- setup (stateLine, setupHelp, setupButton) -->
+    <string name="w_state_no_shizuku">Shizuku is not running (calls can\'t be passed to other devices)</string>
+    <string name="w_state_no_grant">Shizuku permission not granted yet</string>
+    <string name="w_state_no_phone">Phone permission not granted yet (incoming calls can\'t be detected)</string>
+    <string name="w_state_no_devices">Add devices to ring incoming calls on them too</string>
+    <string name="w_state_ready_one">Ready. Calls ring on %1$d device</string>
+    <string name="w_state_ready_other">Ready. Calls ring on %1$d devices</string>
+    <string name="w_help_no_shizuku">Open the Shizuku app and it starts by itself (while on Wi-Fi). Then come back to this screen</string>
+    <string name="w_help_no_grant">Tap the button below and choose \"Allow all the time\". It\'s used for call audio, answering and recording</string>
+    <string name="w_help_no_phone">This permission lets Tsumugi detect incoming calls. Tap the button below and choose \"Allow\"</string>
+    <string name="w_btn_open_shizuku">Open Shizuku</string>
+    <string name="w_btn_grant_shizuku">Get Shizuku permission</string>
+    <string name="w_btn_phone_perm">Allow phone permission</string>
+
+    <!-- durations (dur) -->
+    <string name="w_dur_s">%1$ds</string>
+    <string name="w_dur_ms">%1$dm %2$ds</string>
+
+    <!-- recent calls, right side (callRight) -->
+    <string name="w_cr_end">Answered on another device</string>
+    <string name="w_cr_phone">Answered on the base phone</string>
+    <string name="w_cr_missed">Missed</string>
+    <string name="w_cr_rejected">Declined on another device</string>
+    <string name="w_cr_gone">Hung up before answering</string>
+    <string name="w_cr_answer_failed">Couldn\'t answer</string>
+    <string name="w_cr_nopc">No device reached</string>
+    <string name="w_cr_video">Hung up: switched to video</string>
+    <string name="w_cr_f7video">Video call: handed back to the base phone</string>
+    <string name="w_cr_f7ring">Video call: left ringing on the base phone</string>
+    <string name="w_cr_other">Stopped midway</string>
+
+    <!-- recent calls, sub line (callSub) -->
+    <string name="w_cs_rec_f7">Recording: see the \"Talked on the base phone\" row</string>
+    <string name="w_cs_rec_app">Recorded by the call recorder app</string>
+    <string name="w_cs_on_pc_for">On %1$s for %2$s</string>
+    <string name="w_cs_no_device_rec">No device reached (%1$s)</string>
+    <string name="w_cs_no_device">No device reached</string>
+    <string name="w_cs_rec_app_skip">Recorded by the call recorder app (couldn\'t pause it)</string>
+    <string name="w_cs_rec_off">Recording is off</string>
+    <string name="w_cs_silent">Recording is silent</string>
+    <string name="w_cs_recorded">Recorded</string>
+    <string name="w_cs_not_recorded">Couldn\'t record</string>
+    <string name="w_cs_guard_ng">Call recorder app not restored yet</string>
+
+    <!-- calls on the base phone (f7Sub, history, last call) -->
+    <string name="w_f7_app_phone">Phone</string>
+    <string name="w_f7_out">Called from the base phone</string>
+    <string name="w_f7_in">Answered on the base phone</string>
+    <string name="w_f7_talk">Talked on the base phone</string>
+
+    <!-- call back (handset) -->
+    <string name="w_missed">Missed call</string>
+    <string name="w_missed_who">Missed call from %1$s</string>
+    <string name="w_ended">Call ended</string>
+    <string name="w_ended_who">Call with %1$s ended</string>
+    <string name="w_redial_left_one">You can call back (%1$d second left)</string>
+    <string name="w_redial_left_other">You can call back (%1$d seconds left)</string>
+    <string name="w_dialing">Calling %1$s</string>
+    <string name="w_toll">Call charges apply</string>
+    <string name="w_away">Connection lost · reconnecting…</string>
+    <string name="w_bye_other">Another device called back</string>
+    <string name="w_bye_ring">A new call came in</string>
+    <string name="w_bye_time">The time to call back has passed</string>
+    <string name="w_bye_gone">You can no longer call back</string>
+
+    <!-- why calling back failed (dialRefused) -->
+    <string name="w_dr_deny">Calls from this device are not allowed (allow them in Tsumugi on the base phone)</string>
+    <string name="w_dr_rule">Please call this number from the base phone</string>
+    <string name="w_dr_emergency">Please make emergency calls from the base phone</string>
+    <string name="w_dr_intl">Please make international calls from the base phone</string>
+    <string name="w_dr_code">Numbers with * or # can\'t be called from this device</string>
+    <string name="w_dr_form">Please enter the number with the area code</string>
+    <string name="w_dr_busy">The base phone is on a call</string>
+    <string name="w_dr_wait">Can\'t call back right now. Wait a moment and try again</string>
+    <string name="w_dr_gone">You can no longer call back (the time has passed)</string>
+    <string name="w_dr_rate">Too many calls in a row. Wait a moment and try again</string>
+    <string name="w_dr_fail">Couldn\'t place the call</string>
+    <string name="w_dr_app">Calling through this app is not available yet</string>
+    <string name="w_dr_timeout">The base phone isn\'t responding (Shizuku may be stopped)</string>
+    <string name="w_dr_full">The relay is busy. Wait a moment and try again</string>
+    <string name="w_dr_repair">Pair with the base phone again (⚙ › \"Answer on this device\")</string>
+    <string name="w_dr_unreach">Can\'t reach the base phone</string>
+    <string name="w_dr_seat">Another call is in progress</string>
+    <string name="w_dr_cut">Call canceled</string>
+    <string name="w_dr_other">Couldn\'t call back</string>
+
+    <!-- dial page (handset) -->
+    <string name="w_out_offline">Can\'t reach the base phone (works when the base phone is on Wi-Fi with Tsumugi and Shizuku running)</string>
+    <string name="w_out_money">Calls are placed from the base phone\'s SIM (LINEMO). Charges go to the base phone\'s plan</string>
+
+    <!-- waiting for calls from handsets (lineWait) -->
+    <string name="w_lw_up">Waiting for calls from handsets</string>
+    <string name="w_lw_down">Reconnecting to the relay</string>
+    <string name="w_lw_wifi">Not waiting while off Wi-Fi</string>
+    <string name="w_lw_away">Not waiting while away from an allowed network (no handset is set to \"Ring when away\")</string>
+    <string name="w_lw_shizuku">Not waiting because Shizuku is stopped</string>
+    <string name="w_lw_none">No handset is allowed to call</string>
+    <string name="w_lw_recv">\"Answer on this device\" is on for this phone, so it doesn\'t wait for calls from handsets (both would compete for the same address)</string>
+    <string name="w_lw_off">Stopped</string>
+
+    <!-- end of a call back (dialEnded) -->
+    <string name="w_de_lost">Disconnected</string>
+    <string name="w_de_done">Ended</string>
+    <string name="w_de_no_reply">No response from the base phone</string>
+    <string name="w_de_stop">Stopped waiting</string>
+    <string name="w_de_busy_there">The other party was busy</string>
+    <string name="w_de_noanswer">The other party didn\'t answer</string>
+    <string name="w_de_line_lost">Lost the connection to the base phone</string>
+
+    <!-- base phone: calls made from handsets (outLine, outNote, outRight) -->
+    <string name="w_out_line">Called from %1$s</string>
+    <string name="w_out_note">%1$s called %2$s</string>
+    <string name="w_or_end">Talked</string>
+    <string name="w_or_busy_there">Other party busy</string>
+    <string name="w_or_noanswer">No answer</string>
+    <string name="w_or_lost">Cut off</string>
+    <string name="w_or_fail">Couldn\'t call</string>
+    <string name="w_or_deny">Device not allowed</string>
+    <string name="w_or_rule">Number not allowed</string>
+    <string name="w_or_busy">Declined: on a call</string>
+    <string name="w_or_rate">Too many calls</string>
+    <string name="w_or_gone">Timed out</string>
+
+    <!-- why pairing was refused (pairRefused) -->
+    <string name="w_pr_code">The QR code has expired. Show a new QR code on the device</string>
+    <string name="w_pr_version">The app versions don\'t match</string>
+    <string name="w_pr_busy">The device is busy. Wait a moment and try again</string>
+    <string name="w_pr_off">The device is set to \"Don\'t ring\" for this phone</string>
+    <string name="w_pr_other">The device refused</string>
+
+    <!-- permission names (check: could not set) -->
+    <string name="w_perm_phone_state">Incoming call alerts</string>
+    <string name="w_perm_call_log">Call log</string>
+    <string name="w_perm_contacts">Contacts</string>
+    <string name="w_perm_camera">Camera</string>
+    <string name="w_perm_autostart">Autostart</string>
+    <string name="w_perm_battery">Battery optimization exemption</string>
+
+    <!-- autostart -->
+    <string name="w_autostart_off">Autostart is off, so Tsumugi can\'t wake up for calls. Tap to turn it on ›</string>
+    <string name="w_autostart_note_title">Autostart was turned off when %1$s was updated</string>
+    <string name="w_autostart_note_text">Tap to turn it on</string>
+
+    <!-- handset history, right side (historyRight) -->
+    <string name="w_hr_me">Answered here</string>
+    <string name="w_hr_rejected">Declined here</string>
+    <string name="w_hr_out">Called back</string>
+    <string name="w_hr_out_fail">Called back (not connected)</string>
+    <string name="w_hr_missed">Missed</string>
+
+    <!-- check in ⚙ (diag) -->
+    <string name="w_diag_hint">Tap \"Check\" to see whether everything is ready</string>
+    <string name="w_diag_boot">Helper setup failed: %1$s</string>
+    <string name="w_diag_intercept">Call audio capture: %1$s</string>
+    <string name="w_diag_can">available</string>
+    <string name="w_diag_cannot">not available (calls can\'t be passed on this model)</string>
+    <string name="w_diag_recorder">Call recorder app: %1$s</string>
+    <string name="w_diag_rec_none">not installed</string>
+    <string name="w_diag_rec_none_keep">not installed (only Tsumugi records)</string>
+    <string name="w_diag_rec_live_keep">running (may record twice with Tsumugi · the helper will pause it again)</string>
+    <string name="w_diag_rec_paused">paused (Tsumugi records)</string>
+    <string name="w_diag_rec_live">running</string>
+    <string name="w_diag_rec_disabled">disabled</string>
+    <string name="w_diag_rec_off">not connected</string>
+    <string name="w_diag_lock">The mark that the call recorder app was paused is still left</string>
+    <string name="w_diag_recall">Calls on the base phone: %1$s</string>
+    <string name="w_diag_cam">LINE camera guard: %1$s</string>
+    <string name="w_diag_cam_on">on (passing a call)</string>
+    <string name="w_diag_cam_left">not fully restored (the helper will restore it)</string>
+    <string name="w_diag_cam_ignore">off (but LINE\'s camera is blocked: blocked in settings, or left over without a backup)</string>
+    <string name="w_diag_cam_off">off</string>
+    <string name="w_diag_callstate">Phone state is read through the fallback path</string>
+    <string name="w_diag_autostart_on">Autostart: on</string>
+    <string name="w_diag_autostart_off">Autostart: off (can\'t wake up for calls)</string>
+    <string name="w_diag_perms_ok">Helper (shell) permissions: all granted</string>
+    <string name="w_diag_perms_miss">Helper (shell) is missing: %1$s</string>
+    <string name="w_diag_setup_ng">Couldn\'t set: %1$s</string>
+    <string name="w_diag_last_call">Last call (%1$s): %2$s</string>
+    <string name="w_diag_last_ring">Last incoming call (%1$s): %2$s</string>
+
+    <!-- where the base phone is (place) -->
+    <string name="w_place">Base phone location: %1$s</string>
+    <string name="w_place_in">in (an allowed network), so all devices ring</string>
+    <string name="w_place_out">away (not on an allowed network), so only devices set to \"Ring when away\" ring</string>
+    <string name="w_place_unknown">unknown, so all devices ring (to not miss calls)</string>
+
+    <!-- last incoming call (lastRing) -->
+    <string name="w_lr_tail_one">%1$s (%2$d device not rung: the base phone is away)</string>
+    <string name="w_lr_tail_other">%1$s (%2$d devices not rung: the base phone is away)</string>
+    <string name="w_lr_away">Not rung: the base phone is away (rang only on the base phone)</string>
+    <string name="w_lr_started">Passed on</string>
+    <string name="w_lr_nopc">No devices</string>
+    <string name="w_lr_idle">Already on a call</string>
+    <string name="w_lr_error">Helper error</string>
+    <string name="w_lr_check">%1$s (check)</string>
+    <string name="w_lr_app_skip">%1$s not passed on (%2$s)</string>
+    <string name="w_lr_app_off">%1$s not passed on (turned off in ⚙)</string>
+    <string name="w_lr_app_idle">Ring notification was already gone</string>
+
+    <!-- recall line of the check (recall) -->
+    <string name="w_rc_none">Helper not running</string>
+    <string name="w_rc_app">Left to the recorder app (turned off in ⚙)</string>
+    <string name="w_rc_baton">Tsumugi records</string>
+    <string name="w_rc_ng">Can\'t pause the recorder app (left to the recorder app)</string>
+    <string name="w_rc_wait">Switches to Tsumugi after the call (recorder app for now)</string>
+    <string name="w_rc_rec_line">recording LINE</string>
+    <string name="w_rc_rec_phone">recording a phone call</string>
+
+    <!-- why a LINE call is not passed on (lineSkip) -->
+    <string name="w_ls_video">it\'s a video call</string>
+    <string name="w_ls_video_q">it may be a video call</string>
+    <string name="w_ls_voice_q">the alert doesn\'t say it\'s a voice call</string>
+    <string name="w_ls_style">it\'s not a call-style alert</string>
+    <string name="w_ls_button">there\'s no answer button</string>
+    <string name="w_ls_user">it\'s LINE of another user (dual apps etc.)</string>
+    <string name="w_ls_app_q">this app\'s call notifications are not verified yet</string>
+
+    <!-- caller marker words shown on screen (whoShow) -->
+    <string name="w_who_ring">Unknown caller</string>
+    <string name="w_who_private">Private number</string>
+    <string name="w_who_other">Other party</string>
+    <string name="w_who_tail4">Ending in %1$s</string>
+    <string name="w_who_call">Call</string>
+
+    <!-- recording result on the base phone (LineRec.say) -->
+    <string name="c_f7_ok">Recorded by Tsumugi</string>
+    <string name="c_f7_app">Recorded by the call recorder app</string>
+    <string name="c_f7_none">Not recorded (no call recorder app either)</string>
+    <string name="c_f7_empty">Tsumugi\'s recording file is missing</string>
+    <string name="c_f7_zero">Tsumugi\'s recording is 0 seconds</string>
+    <string name="c_f7_silent">Tsumugi\'s recording is silent (level 0)</string>
+    <string name="c_f7_far0">The other party is silent in Tsumugi\'s recording</string>
+    <string name="c_f7_near0">Your voice is silent in Tsumugi\'s recording</string>
+    <string name="c_f7_farx">The other party is missing from Tsumugi\'s recording (couldn\'t capture)</string>
+    <string name="c_f7_nearx">Your voice is missing from Tsumugi\'s recording (couldn\'t open the mic)</string>
+
+    <!-- why recording was left to the recorder app (LineRec.whyApp) -->
+    <string name="c_why_mid">The call had already started when Tsumugi\'s helper woke up</string>
+    <string name="c_why_ng">Couldn\'t pause the call recorder app</string>
+    <string name="c_why_off">Turned off in ⚙</string>
+    <string name="c_why_busy">Was recording another call</string>
+    <string name="c_why_fail">Tsumugi couldn\'t record, so the rest of the call goes to the call recorder app</string>
+    <string name="c_why_other">Neither a SIM nor a LINE call, so it goes to the call recorder app</string>
+
+    <!-- allowed networks on screen (Nets.describe) -->
+    <string name="c_nets_wifi">The same Wi-Fi network as this phone</string>
+    <string name="c_nets_none">None</string>
+
+    <!-- notifications the line helper (shell/VoipCall) posts on the base phone (BridgeService.note). %1$s = the other app (LINE, Telegram, ...).
+         The helper runs without Resources, so it always reads the Japanese table (TxtJa); this English set keeps the keys in step. -->
+    <string name="v_note_title">Tsumugi</string>
+    <string name="v_why_stop">Tsumugi stopped relaying the call</string>
+    <string name="v_why_settings">Relaying was turned off in ⚙</string>
+    <string name="v_why_recv_cut">the receiver hung up</string>
+    <string name="v_why_link_lost">the connection to the receiver was lost and did not come back</string>
+    <string name="v_note_cant_cut">Please hang up the %1$s call on the base phone (%2$s; %1$s cannot be ended from Tsumugi, and the other party hears silence)</string>
+    <string name="v_note_cut_stop">Please hang up the %1$s call on the base phone (Tsumugi stopped relaying the call)</string>
+    <string name="v_note_end_cant">Please hang up the %1$s call on the base phone (Tsumugi finished relaying, but %1$s cannot be ended from Tsumugi)</string>
+    <string name="v_note_end_cut">The %1$s call was ended (Tsumugi finished relaying)</string>
+    <string name="v_note_end_fail">Please hang up the %1$s call on the base phone (Tsumugi finished relaying, but could not end the call)</string>
+    <string name="v_note_down_cant">Please check the %1$s call (Tsumugi\'s helper stopped; %1$s cannot be ended from Tsumugi, so hang up on the base phone)</string>
+    <string name="v_note_down_sent">Please check the %1$s call (Tsumugi\'s helper stopped; an end request was sent)</string>
+    <string name="v_note_down_fail">Please check the %1$s call (Tsumugi\'s helper stopped; could not end the call from Tsumugi)</string>
+    <string name="v_note_sim_took">The %1$s call was handed back to the base phone (a SIM call was answered)</string>
+    <string name="v_note_video_gone">Switched to a video call (the receiver hung up; please hang up the %1$s call on the base phone)</string>
+    <string name="v_note_video_ring">Video call: answer on the base phone</string>
+    <string name="v_note_video_cam">Video call: continue on the base phone (its camera is off until the call ends)</string>
+    <string name="v_note_video_cont">Video call: continue on the base phone</string>
+    <string name="v_note_late_cant">The %1$s call connected on the base phone (not on the receiver; %1$s cannot be ended from Tsumugi, so hang up on the base phone)</string>
+    <string name="v_note_late_fail">The %1$s call connected on the base phone (could not end the call from Tsumugi)</string>
+    <string name="v_note_late_notify">The %1$s call connected on the base phone (not on the receiver)</string>
+    <string name="v_note_hush_fail">Please hang up the %1$s call on the base phone (could not end the call from Tsumugi, and the other party hears silence)</string>
+    <string name="v_note_link_fail">Please hang up the %1$s call on the base phone (the connection to the receiver was lost and the call could not be ended from Tsumugi, and the other party hears silence)</string>
+    <string name="v_note_link_cut">The %1$s call was ended (the connection to the receiver was lost and did not come back)</string>
+</resources>

@@ -1,0 +1,691 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 画面の字（日本語）。英語は ../values/strings.xml（鍵と差し込みを同じに）。書き方の決まりは 設計メモ（非公開） の 4（txtgen.sh が確かめる）。
+     アプリの名前は ../values/brand.xml（pc/brand.py が書く）。 -->
+<resources>
+    <string name="dial_entry_label">つむぎでかける</string>
+
+    <!-- ==== MainActivity・Home（普段の画面・かける・QR・見た目・支度） ==== -->
+    <!-- 並べ方の表（res/raw/layouts.json）の並びの名前とまとまりの見出し -->
+    <string name="lay_auto_name">並び %1$d</string>
+    <string name="lay_1_name">1 下部タブ（電話アプリ風）</string>
+    <string name="lay_2_name">2 グループ（設定アプリ風）</string>
+    <string name="lay_3_name">3 フローティングボタン（通話アプリ風）</string>
+    <string name="grp_this_phone">この端末</string>
+    <string name="grp_history">履歴</string>
+
+    <!-- 共通 -->
+    <string name="m_back">‹ 戻る</string>
+    <string name="m_close">閉じる</string>
+    <string name="m_cancel">キャンセル</string>
+    <string name="m_next">次へ ›</string>
+    <string name="m_settings">設定</string>
+    <string name="m_settings_close">設定を閉じる</string>
+    <string name="m_none_yet">まだありません</string>
+    <string name="m_sep">・</string>
+    <string name="m_when_line">%1$s・%2$s</string>
+    <string name="m_added">%1$s を追加しました</string>
+    <string name="m_adding">%1$s を追加しています…</string>
+    <string name="m_add_failed">追加できませんでした</string>
+    <string name="m_incoming">着信</string>
+    <string name="m_peer">相手</string>
+    <string name="m_call_generic">通話</string>
+
+    <!-- 下の帯（nav） -->
+    <string name="m_tab_history">履歴</string>
+    <string name="m_tab_dial">発信</string>
+    <string name="m_tab_links">接続先</string>
+    <string name="m_tab_now">（現在）</string>
+
+    <!-- 親機の札 -->
+    <string name="m_parent_self">この端末（親機）</string>
+    <string name="m_parent_power">電池 %1$s・電波 %2$s</string>
+    <string name="m_parent_none">親機に未接続です</string>
+    <string name="m_parent_many">%1$s ほか %2$d 台</string>
+    <string name="m_parent_off">この端末で受信: オフ</string>
+    <string name="m_parent_on">この端末で受信: オン</string>
+    <string name="m_signal_strong">強い</string>
+    <string name="m_signal_good">普通</string>
+    <string name="m_signal_weak">弱い</string>
+    <string name="m_signal_none">なし</string>
+
+    <!-- 受けるの切り替え・つながりの様子 -->
+    <string name="m_recv_switch">この端末で受信</string>
+    <string name="m_recv_up">接続中（着信時にこの端末も鳴ります）</string>
+    <string name="m_recv_direct">直接待機中（中継なし・着信時に鳴ります）</string>
+    <string name="m_recv_wait">Wi-Fi 待機中（許可したネットワークで待機します）</string>
+    <string name="m_recv_down">未接続（自動で再接続します）</string>
+    <string name="m_recv_off_hint">オンにすると、親機への着信時にこの端末でも鳴ります</string>
+    <string name="m_ready_battery_one">電池の最適化が有効のため待機が停止する場合があります（準備が残り %1$d 件）›</string>
+    <string name="m_ready_battery_other">電池の最適化が有効のため待機が停止する場合があります（準備が残り %1$d 件）›</string>
+    <string name="m_ready_left_one">準備が残り %1$d 件あります ›</string>
+    <string name="m_ready_left_other">準備が残り %1$d 件あります ›</string>
+    <string name="m_ready_no_line">親機と未連携です（設定から追加）›</string>
+    <string name="m_ring_off">着信しない</string>
+    <string name="m_battery_cant_open">電池の最適化画面を開けません。Android の設定 › アプリ › %1$s › バッテリー から制限を解除してください</string>
+
+    <!-- 回線の様子（回線役） -->
+    <string name="m_state_no_targets">接続先を追加すると、着信がそこでも鳴ります</string>
+    <string name="m_state_away_one">外出中です（許可したネットワーク外）。着信は %1$d 台で鳴ります</string>
+    <string name="m_state_away_other">外出中です（許可したネットワーク外）。着信は %1$d 台で鳴ります</string>
+    <string name="m_state_ready_one">準備完了です。着信が %1$d 台で鳴ります</string>
+    <string name="m_state_ready_other">準備完了です。着信が %1$d 台で鳴ります</string>
+    <string name="m_autostart_cant_open">設定ページを開けません。設定 › アプリ › %1$s › 自動起動 をオンにしてください</string>
+    <string name="m_setup_card">初期設定</string>
+    <string name="m_shizuku_missing">Shizuku がインストールされていません</string>
+    <string name="m_shizuku_cant_open">Shizuku を開けません</string>
+    <string name="m_shizuku_cant_ask">Shizuku の権限をリクエストできません</string>
+    <string name="m_no_camera">カメラ権限がないため QR コードを読み取れません</string>
+    <string name="m_no_mic_dial">マイク権限がないため発信できません</string>
+
+    <!-- 繋ぐ先・最近の通話・履歴 -->
+    <string name="m_targets">接続先</string>
+    <string name="m_targets_none">まだありません。追加は ⚙ ›「接続先」›「＋ QR で追加」から行えます</string>
+    <string name="m_calls">最近の通話</string>
+    <string name="m_history">履歴</string>
+    <string name="m_reach_ok">接続中</string>
+    <string name="m_reach_far">中継に未到達</string>
+    <string name="m_reach_via_relay">中継可</string>
+    <string name="m_reach_no">未接続</string>
+    <string name="m_kind_pc">PC</string>
+    <string name="m_kind_phone_direct">スマホ（直接）</string>
+    <string name="m_kind_phone_relay">スマホ（中継経由）</string>
+    <string name="m_kind_line_direct">親機（直接）</string>
+    <string name="m_kind_line_relay">親機（中継経由）</string>
+    <string name="m_rec_ok">録音あり</string>
+    <string name="m_rec_silent">録音が無音</string>
+    <string name="m_talked_on_base">親機で通話</string>
+    <string name="m_ring_cant_open">着信画面を開けません</string>
+    <string name="m_call_back">折り返す</string>
+    <string name="m_call_back_row">折り返す ›</string>
+    <string name="m_links_edit">追加・変更は ⚙ ›</string>
+    <string name="m_links_none">まだありません。設定（⚙）から追加できます</string>
+
+    <!-- QR で繋ぐ先を足す頁 -->
+    <string name="m_qr_add">＋ QR で追加</string>
+    <string name="m_qr_close">QR ページを閉じる</string>
+    <string name="m_qr_title">QR で接続先を追加</string>
+    <string name="m_qr_help">PC 版 %1$s の「端末を追加」または受信端末の「親機と連携」で表示した QR コードを読み取ります（同じ Wi-Fi または Tailscale 接続時）</string>
+    <string name="m_qr_not_ours">%1$s の QR コードではありません</string>
+    <string name="m_pair_no_handset">受信端末に接続できません（受信端末と同じ Wi-Fi 接続時に読み取ってください）</string>
+    <string name="m_pair_no_relay">中継サーバーに接続できません（同じ Wi-Fi または Tailscale 接続時に読み取ってください）</string>
+    <string name="m_pair_no_pc">PC に接続できません（PC と同じ Wi-Fi または Tailscale 接続時に読み取ってください）</string>
+    <string name="m_relay_offline">受信端末が待機していません（受信端末の %1$s で「この端末で受信」をオンにしてください）</string>
+    <string name="m_relay_timeout">受信端末から応答がありません（受信端末のネットワーク接続を確認してください）</string>
+    <string name="m_handset_busy">受信端末が通話中です。終了後に再度読み取ってください</string>
+    <string name="m_relay_rate">リクエストが多すぎます。1 分ほど待ってから再試行してください</string>
+    <string name="m_relay_full">中継サーバーが混雑しています。少し待ってから再試行してください</string>
+    <string name="m_relay_other">受信端末に接続できませんでした。もう一度読み取ってください</string>
+    <string name="m_refused_code">QR コードの有効期限が切れました。受信端末で QR コードを再表示してください</string>
+    <string name="m_refused_version">受信端末とこの端末のアプリバージョンが一致しません（両方を更新してください）</string>
+    <string name="m_refused_other">受信端末に拒否されました</string>
+
+    <!-- 回線の電話に足す頁（QR を出す） -->
+    <string name="m_pair_title">親機と連携</string>
+    <string name="m_pair_help">親機（着信を受ける端末）の %1$s で ⚙ ›「接続先」›「＋ QR で追加」をタップし、この QR を読み取ってください</string>
+    <string name="m_pair_qr">連携用 QR コード</string>
+    <string name="m_pair_again">QR を再表示</string>
+    <string name="m_pair_no_relay_host">中継アドレスが未設定です。⚙ ›「この端末で受信」›「中継サーバーアドレス」を設定してから追加してください</string>
+    <string name="m_pair_no_direct">許可したネットワーク外のため直接接続用の QR は表示できません（中継経由の QR を表示しました）</string>
+    <string name="m_pair_mode_direct">接続方法: 直接（中継は予備）・タップで中継経由へ</string>
+    <string name="m_pair_mode_relay">接続方法: 中継経由・タップで直接へ</string>
+    <string name="m_pair_qr_failed">QR コードを作成できませんでした</string>
+    <string name="m_pair_expired">有効期限切れ</string>
+    <string name="m_pair_left">残り %1$d:%2$02d</string>
+
+    <!-- かける -->
+    <string name="m_dial">発信</string>
+    <string name="m_dial_row">発信 ›</string>
+    <string name="m_dial_number">番号を入力</string>
+    <string name="m_dial_number_hint">市外局番から（ハイフンなし）</string>
+    <string name="m_dial_number_empty">電話番号を入力してください</string>
+    <string name="m_dial_contacts">連絡先から</string>
+    <string name="m_dial_pick_contact">連絡先アプリから選ぶ</string>
+    <string name="m_dial_find_hint">名前で検索</string>
+    <string name="m_dial_from_history">着信履歴から折り返す</string>
+    <string name="m_dial_history_none">24 時間以内に折り返せる着信はありません</string>
+    <string name="m_dial_not_allowed">親機がこの端末からの発信を許可していません（親機のつむぎ › ⚙ ›「接続先」で許可してください）</string>
+    <string name="m_dial_need_recv">「この端末で受信」をオンにして、親機と連携してください</string>
+    <string name="m_dial_line">回線: %1$s（親機の SIM から発信します）</string>
+    <string name="m_dial_reach_wait">親機に接続できるか確認しています…</string>
+    <string name="m_dial_reach_ok">親機に接続できます</string>
+    <string name="m_dial_reach_far">中継サーバーに接続できません（同じ Wi-Fi または Tailscale 接続時に利用できます）</string>
+    <string name="m_contacts_no_perm">連絡先の読み取り権限がありません（タップして許可）</string>
+    <string name="m_contacts_cant_read">連絡先を読み取れません</string>
+    <string name="m_contacts_none">見つかりません</string>
+    <string name="m_contacts_picker_none">連絡先アプリが見つかりません</string>
+    <string name="m_contacts_pick_fail">電話番号を取得できませんでした</string>
+    <string name="m_check_title">発信の確認</string>
+    <string name="m_check_from_history">着信履歴から（番号は親機に保存されています）</string>
+    <string name="m_check_line">回線: %1$s</string>
+    <string name="m_dial_go">発信</string>
+    <string name="m_no_number_found">電話番号が見つかりません</string>
+
+    <!-- ⚙ のまとまりと見た目 -->
+    <string name="m_set_sec_call">通話と接続</string>
+    <string name="m_set_sec_app">外観とアプリ</string>
+    <string name="m_grp_try">録音とテスト</string>
+    <string name="m_grp_recv">この端末で受信</string>
+    <string name="m_grp_look">外観</string>
+    <string name="m_grp_fix">ご意見・不具合の報告</string>
+    <string name="m_grp_app">アプリ情報</string>
+    <string name="m_look_layout">レイアウト</string>
+    <string name="m_look_look">テーマ</string>
+    <string name="m_look_lang">言語</string>
+    <string name="m_look_material">Material</string>
+    <string name="m_look_washi">和紙</string>
+    <string name="m_look_dark">ダーク</string>
+    <string name="m_lang_auto">自動</string>
+    <string name="m_lang_ja_endonym">日本語</string>
+    <string name="m_lang_en_endonym">English</string>
+    <string name="m_setup_open">初期設定を開く ›</string>
+
+    <!-- 初めての支度（案 10） -->
+    <string name="m_su_title">%1$s 初期設定</string>
+    <string name="m_su_later">あとで</string>
+    <string name="m_su_later_row">あとで設定する（⚙ ›「外観」からいつでも開けます）</string>
+    <string name="m_su_done">完了・ホーム画面へ ›</string>
+    <string name="m_su_lead">上から順に設定すると、着信がこの端末でも鳴るようになります。完了状態は端末の設定から自動判定します</string>
+    <string name="m_su_role">この端末の役割</string>
+    <string name="m_su_role_recv">受信端末</string>
+    <string name="m_su_role_line">親機（回線）</string>
+    <string name="m_su_step_done">完了</string>
+    <string name="m_su_fix">許可する ›</string>
+    <string name="m_su_pair">親機と連携</string>
+    <string name="m_su_pair_sub">親機（回線端末）のつむぎで「＋ QR で追加」をタップし、この端末の QR を読み取ります</string>
+    <string name="m_su_pair_done">%1$s と連携済み</string>
+    <string name="m_su_pair_go">QR を表示 ›</string>
+    <string name="m_su_notif">通知とロック画面の表示</string>
+    <string name="m_su_notif_sub">着信通知やロック画面への着信表示に必要です</string>
+    <string name="m_su_mic">マイク</string>
+    <string name="m_su_mic_sub">この端末で応答して通話するために使います</string>
+    <string name="m_su_battery">電池の最適化を解除</string>
+    <string name="m_su_battery_sub">制限があるとバックグラウンド待機が止まる場合があります</string>
+    <string name="m_su_try">テスト着信</string>
+    <string name="m_su_try_sub">親機の番号へ試しに発信してもらい、この端末が鳴るか確認します</string>
+    <string name="m_su_shizuku">Shizuku をインストール</string>
+    <string name="m_su_shizuku_sub">通話音声を他の端末へ中継するために使う補助アプリです</string>
+    <string name="m_su_shizuku_go">ダウンロードページ ›</string>
+    <string name="m_su_no_browser">ページを開けません</string>
+    <string name="m_su_adb">ワイヤレスデバッグで接続</string>
+    <string name="m_su_adb_sub">Shizuku アプリ内の「ワイヤレスデバッグ」から開始します（Wi-Fi 接続時）</string>
+    <string name="m_su_adb_go">Shizuku を開く ›</string>
+    <string name="m_su_perm">権限</string>
+    <string name="m_su_perm_sub">Shizuku の権限と、着信を検知するための電話権限です</string>
+    <string name="m_su_perm_go">許可する ›</string>
+    <string name="m_su_targets">受信端末と PC を追加</string>
+    <string name="m_su_targets_sub">受信端末や PC に表示した QR コードを読み取ります</string>
+    <string name="m_su_targets_n_one">%1$d 台追加済み</string>
+    <string name="m_su_targets_n_other">%1$d 台追加済み</string>
+    <string name="m_test_band">（テスト）新しいバージョン 9.9 があります・タップして更新</string>
+
+    <!-- ==== MainActivity の ⚙ の中 ==== -->
+    <!-- まとまりの一覧と頁 -->
+    <string name="m_set_open_desc">%1$s（タップして開く）</string>
+    <string name="m_set_back_desc">%1$s を閉じて設定一覧へ戻る</string>
+    <string name="m_set_sum_none">未登録</string>
+    <string name="m_set_sum_count_one">%1$d 件</string>
+    <string name="m_set_sum_count_other">%1$d 件</string>
+    <string name="m_set_sum_off">オフ</string>
+    <string name="m_set_sum_setup_left_one">オン・準備が残り %1$d 件</string>
+    <string name="m_set_sum_setup_left_other">オン・準備が残り %1$d 件</string>
+    <string name="m_set_sum_up">オン・接続中</string>
+    <string name="m_set_sum_direct">オン・直接待機中</string>
+    <string name="m_set_sum_on">オン</string>
+    <string name="m_set_sum_try">通話録音: %1$s</string>
+    <string name="m_set_sum_look">%1$s・%2$s</string>
+    <string name="m_set_sum_fix">許可したネットワーク接続時に送信できます</string>
+    <!-- 繋ぐ先 -->
+    <string name="m_set_pcs_none">まだありません。PC 版 %1$s の「端末を追加」または受信端末の「親機と連携」で表示した QR コードを、下の「＋ QR で追加」から読み取ってください</string>
+    <string name="m_set_pcs_desc">この端末への着信を鳴らす PC やスマホです。許可したネットワーク外の時は、「外出時も鳴らす」がオンの接続先のみ鳴ります</string>
+    <string name="m_set_remove">削除</string>
+    <string name="m_set_remove_again">再タップで削除</string>
+    <string name="m_set_removed_handset">%1$s を削除しました（受信端末側の一覧からも削除してください）</string>
+    <string name="m_set_removed_pcwin">%1$s を削除しました（PC 側の一覧からも削除してください）</string>
+    <string name="m_set_row_phone">%1$s（スマホ）</string>
+    <string name="m_set_row_pc">%1$s（PC）</string>
+    <string name="m_set_away_on">%1$s は、外出時も鳴らします</string>
+    <string name="m_set_away_off">%1$s は、外出時は鳴らしません</string>
+    <string name="m_set_away_row">外出時も鳴らす</string>
+    <string name="m_set_via_row">直接接続する（中継は予備）</string>
+    <string name="m_set_dial_on">%1$s からの発信を許可しました</string>
+    <string name="m_set_dial_off">%1$s からの発信を停止しました</string>
+    <string name="m_set_dial_row">この端末からの発信を許可</string>
+    <string name="m_set_tell">再送信</string>
+    <string name="m_set_telling">受信端末へ送信しています…</string>
+    <string name="m_set_via_old">%1$s の %2$s が古いため変更できません（受信端末を 0.5.9 以上に更新してください）</string>
+    <string name="m_set_via_net">%1$s が許可したネットワーク外のため直接待機できません（受信端末を接続して再試行してください）</string>
+    <string name="m_set_via_busy">%1$s が通話中です。後ほど再試行してください</string>
+    <string name="m_set_via_refused">%1$s に拒否されました（%2$s）</string>
+    <string name="m_set_via_unreach">%1$s に接続できません。受信端末の %2$s を開き、同じネットワーク上で再試行してください</string>
+    <string name="m_set_via_relay">%1$s へ中継経由で接続します</string>
+    <string name="m_set_via_direct">%1$s へ直接接続します（中継なし）</string>
+    <string name="m_set_via_direct_backup">%1$s へ直接接続します（許可したネットワーク内）。Tailscale 未接続のため、外出時用に中継を予備として残します</string>
+    <string name="m_set_tell_fail">受信端末へ送信できませんでした（%1$s）</string>
+    <string name="m_set_tell_busy">通話中のため後で送信します（次の着信時にも送信されます）</string>
+    <string name="m_set_tell_none">送信先の受信端末がありません</string>
+    <string name="m_set_tell_ok_one">受信端末 %1$d 台に送信しました</string>
+    <string name="m_set_tell_ok_other">受信端末 %1$d 台に送信しました</string>
+    <string name="m_set_tell_some">受信端末 %1$d 台のうち %2$d 台に送信しました（未到達の端末には次の着信時に送信されます）</string>
+    <!-- この端末で取る -->
+    <string name="m_set_recv_desc">親機（SIM が入った端末）への着信を、この端末でも鳴らして応答できるようにします</string>
+    <string name="m_set_recv_row">この端末で受信</string>
+    <string name="m_set_name_head">表示名（親機の一覧に表示）</string>
+    <string name="m_set_set">保存</string>
+    <string name="m_set_name_done">表示名を「%1$s」にしました</string>
+    <string name="m_set_name_fixed">使用できない文字は _ に変換しました（英数字・空白・_.- のみ）</string>
+    <string name="m_set_ready_head">準備状況</string>
+    <string name="m_set_lines_head">連携済みの親機</string>
+    <string name="m_set_add_line">＋ 親機を追加</string>
+    <string name="m_set_hosts_desc_def">通常は変更不要です。中継サーバーのアドレス（LAN と Tailscale のみ、カンマ区切り）。既定値: %1$s</string>
+    <string name="m_set_hosts_desc_none">通常は変更不要です。中継サーバーのアドレス（LAN と Tailscale のみ、カンマ区切り）。既定値: なし</string>
+    <string name="m_set_hosts_done">中継アドレスを保存しました</string>
+    <string name="m_set_hosts_bad">LAN（%1$s）と Tailscale のアドレスのみ指定できます</string>
+    <string name="m_set_hosts_head">中継サーバーアドレス</string>
+    <string name="m_set_done">完了</string>
+    <string name="m_set_fix">設定する ›</string>
+    <string name="m_set_open_go">開く ›</string>
+    <string name="m_set_ring_row">この端末で着信を鳴らす</string>
+    <string name="m_set_lines_none">まだありません。下のボタンで QR を表示し、親機の %1$s で読み取ってください</string>
+    <string name="m_set_removed_line">%1$s を削除しました（親機の一覧からも削除してください）</string>
+    <string name="m_set_direct_no_wifi">許可したネットワーク外のため直接待機できません</string>
+    <string name="m_set_direct_on">直接接続にしました（親機が直接接続するまで中継でも待機します）</string>
+    <string name="m_set_direct_off">中継経由にしました</string>
+    <string name="m_set_direct_not_waiting">直接待機していません（許可したネットワーク外）</string>
+    <string name="m_set_direct_wait">%1$s（ポート %2$d）で待機中</string>
+    <string name="m_set_direct_wait_unsure">%1$s（ポート %2$d）で待機中・親機が直接接続するまで中継でも待機します</string>
+    <string name="m_set_direct_wait_nots">%1$s（ポート %2$d）で待機中・外出中の親機向けに中継でも待機しています（Tailscale 未接続または親機がアドレス未取得）</string>
+    <string name="m_set_cant_open_setting">設定画面を開けません。Android の設定 › アプリ › %1$s から開いてください</string>
+    <!-- 録音と試し -->
+    <string name="m_set_try_desc">「接続先での通話を %1$s で録音」がオンの場合、接続先（PC やスマホ）に繋がった着信は、誰が応答しても %1$s が録音します。「親機での通話も %1$s で録音」がオンの場合、親機で応答・発信した電話や LINE も %1$s が録音し、通話録音アプリは一時停止します。オフにすると、接続先に繋がらなかった着信と発信は通話録音アプリが録音します。保存先はどちらも Recordings › Calls で、ファイル名に相手の名前と番号が入ります。</string>
+    <string name="m_set_rec_tell_fail">サービスへ反映できませんでした（%1$s）。次回起動時に反映されます</string>
+    <string name="m_set_rec_all">親機での通話も %1$s で録音</string>
+    <string name="m_set_rec_fwd">接続先での通話を %1$s で録音</string>
+    <string name="m_set_rec_vc">通話音声から録音（テスト）</string>
+    <string name="m_set_mute_mic">親機のマイクをミュート（テスト）</string>
+    <string name="m_set_line_perm_on">LINE 通知の監視権限を有効にできません（%1$s）</string>
+    <string name="m_set_line_perm_off">LINE 通知の監視権限を解除できません（%1$s）</string>
+    <string name="m_set_line_row">LINE の着信も転送（テスト）</string>
+    <string name="m_set_app_row">%1$s の着信も転送（テスト）</string>
+    <string name="m_set_app_perm_on">%1$s 通知の監視権限を有効にできません（%2$s）</string>
+    <string name="m_set_app_perm_off">%1$s 通知の監視権限を解除できません（%2$s）</string>
+    <string name="m_set_app_warn_title">%1$s の着信を転送しますか</string>
+    <string name="m_set_app_warn_body">この機能はテスト段階です。%1$s の利用規約が、通話や通知を別の端末へ回す使い方を認めていない場合があります。使うことで %1$s のアカウントに制限がかかるなどの不利益があっても、責任は負えません。自己責任で使ってください。</string>
+    <string name="m_set_app_warn_ok">理解してオンにする</string>
+    <string name="m_set_check">診断する</string>
+    <!-- 直してほしい -->
+    <string name="m_set_fix_desc">許可したネットワーク接続時に送信できます。開発者が確認して改善します</string>
+    <string name="m_set_fix_hint">例: PC の音が小さい</string>
+    <string name="m_set_send">送信</string>
+    <string name="m_set_sent">送信しました。ありがとうございます</string>
+    <!-- このアプリ・新しい版 -->
+    <string name="m_set_version">バージョン</string>
+    <string name="m_set_license">フォント: BIZ UDPGothic（SIL Open Font License 1.1）。Shizuku（MIT）および ZXing（Apache License 2.0）を使用しています</string>
+    <string name="m_set_up_auto">起動時に新しいバージョンを確認</string>
+    <string name="m_set_up_check">新しいバージョンを確認</string>
+    <string name="m_set_up_cant">確認できませんでした（%1$s）</string>
+    <string name="m_set_up_new">新しいバージョン %1$s があります（下のバナーをタップして更新）</string>
+    <string name="m_set_up_latest">このアプリは最新です（%1$s）</string>
+    <string name="m_set_up_allow">「この提供元のアプリを許可」をオンにしてから、再度タップしてください</string>
+    <string name="m_set_up_confirm">インストール画面で「インストール」をタップしてください</string>
+    <string name="m_set_up_downloading">⬇ ダウンロード中 %1$d%%</string>
+    <string name="m_set_up_retry">%1$s（タップして再試行）</string>
+    <string name="m_set_up_band">⬆ 新しいバージョン %1$s があります・タップして更新</string>
+    <string name="m_set_up_note">許可したネットワーク接続時、アプリ起動時に新しいバージョンを確認します（最大 6 時間に 1 回）。Play プロテクトの警告が出た場合は「詳細」→「インストール」をタップしてください</string>
+
+    <!-- ==== 受け手・着信の画面・知らせ・アプリの部品 ==== -->
+    <!-- 着信の画面（RingActivity） -->
+    <string name="r_unlock_to_call_back">鍵を開けると折り返せます</string>
+    <string name="r_cannot_call_back">もう折り返せません</string>
+    <string name="r_not_ringing">もう鳴っていません</string>
+    <string name="r_no_mic_answer">マイクの許しが無いので出られません</string>
+    <string name="r_no_mic_call_back">マイクの許しが無いので折り返せません</string>
+    <string name="r_linger_line">%1$s（%2$s）</string>
+    <string name="r_talking_on">%1$s の回線で通話中</string>
+    <string name="r_call_to">%1$s にかかってきた電話</string>
+    <string name="r_call_back">折り返す</string>
+    <string name="ring_call_back_again">もう一度タップで発信</string>
+    <string name="r_answer">出る</string>
+    <string name="r_close">閉じる</string>
+    <string name="r_decline">切る</string>
+    <string name="r_hang_up">切る</string>
+    <string name="r_left_toll">%1$s・%2$s</string>
+    <string name="r_speaker">スピーカー</string>
+    <string name="r_mute">ミュート</string>
+    <!-- 着信の終わり・困りごと（Call・TalkService） -->
+    <string name="r_mic_fail_no_call">マイクの係を始められないので、かけませんでした</string>
+    <string name="r_mic_fail_cut">マイクの係を始められないので切りました</string>
+    <string name="r_mic_unusable_cut">マイクを使えないので切りました</string>
+    <string name="r_mic_trouble">マイクが使えません（相手には無音が届きます）</string>
+    <string name="r_out_trouble">音の出口が使えません（相手の声が聞こえません）</string>
+    <string name="r_lost">切れました</string>
+    <string name="r_stopped">待ち受けを止めました</string>
+    <string name="r_end_phone">電話機で出ました</string>
+    <string name="r_end_other">ほかの端末が出ました</string>
+    <string name="r_end_done">終わりました</string>
+    <string name="r_end_missed">相手が切りました</string>
+    <string name="r_end_answer_failed">出られませんでした</string>
+    <string name="r_end_video">ビデオ通話に替わったので切りました</string>
+    <string name="r_end_f7cut">この端末の音は切りました（回線の電話の通話は回線の電話で切ってください）</string>
+    <string name="r_end_f7video">ビデオ通話です。回線の電話で続けてください（カメラは通話が終わるまで止めています）</string>
+    <string name="r_end_f7ring">ビデオ通話です。回線の電話で出てください</string>
+    <!-- 用意の一覧（Recv.checks） -->
+    <string name="r_chk_notif">通知を許可</string>
+    <string name="r_chk_full">ロック画面に着信を表示</string>
+    <string name="r_chk_mic">マイク</string>
+    <string name="r_chk_battery">電池の最適化を解除</string>
+    <string name="r_chk_mi_autostart">自動起動（機種の設定）</string>
+    <string name="r_chk_mi_lock">ロック画面に表示（機種の設定）</string>
+    <string name="r_chk_mi_popup">裏から画面を開く（機種の設定）</string>
+    <string name="r_chk_mi_float">フローティング通知（機種の設定）</string>
+    <string name="r_chk_sony_stamina">STAMINA の例外（機種の設定）</string>
+    <!-- 知らせの種類（channel） -->
+    <string name="n_ch_wait">待ち受け</string>
+    <string name="n_ch_ring">着信</string>
+    <string name="n_ch_talk">通話中</string>
+    <string name="n_ch_alert">待ち受けが止まった時</string>
+    <string name="n_ch_missed">出られなかった着信（折り返す）</string>
+    <string name="n_ch_line_wait">受け手からの発信の待ち受け</string>
+    <string name="n_ch_dial">受け手からの発信</string>
+    <string name="n_ch_autostart">自動起動が切れた時</string>
+    <!-- 知らせ -->
+    <string name="n_missed_text">%1$s にかかってきた電話・%2$d 分の間、折り返せます</string>
+    <string name="n_stopped_title">%1$s の待ち受けが止まりました</string>
+    <string name="n_stopped_text">開くと待ち受けに戻ります（電池の最適化から外すと止まりにくくなります）</string>
+    <string name="n_wait_up">着信があると、この電話でも鳴ります</string>
+    <string name="n_wait_wifi">許可したネットワークにつながると待ち受けます</string>
+    <string name="n_wait_down">つながっていません。自分でつなぎ直します</string>
+    <string name="n_wait_title">%1$s 待ち受け中</string>
+    <string name="n_talk_title">通話中</string>
+    <string name="n_talk_text">%1$s で話しています</string>
+    <string name="n_line_wait_title">%1$s 待ち受け中（受け手からの発信）</string>
+    <string name="n_dial_title">%1$s 発信中（%2$s から）</string>
+    <!-- アプリの部品（QrCam・Shell） -->
+    <string name="a_cam_no_back">後ろのカメラが見つかりません</string>
+    <string name="a_cam_open_code">カメラを開けません（%1$d）</string>
+    <string name="a_cam_open">カメラを開けません</string>
+    <string name="a_cam_preview">カメラを映せません</string>
+    <string name="a_no_shizuku">Shizuku が動いていません</string>
+    <string name="a_no_grant">Shizuku の許しがありません</string>
+    <string name="a_no_bind">係を起こせません</string>
+    <string name="a_no_hold">LINE の通話中は新しい版の係を起こしません（通話の後に起こします）</string>
+
+    <!-- ==== 核（core/ の Words ほか） ==== -->
+    <!-- つなぎ（日本語は「・」・英語は " · "）・括弧 -->
+    <string name="w_join">%1$s・%2$s</string>
+    <string name="w_paren">%1$s（%2$s）</string>
+
+    <!-- 初めの用意（stateLine・setupHelp・setupButton） -->
+    <string name="w_state_no_shizuku">Shizuku が動いていません（着信をほかの端末へ繋げません）</string>
+    <string name="w_state_no_grant">Shizuku の許しがまだありません</string>
+    <string name="w_state_no_phone">電話の権限がまだありません（着信が分かりません）</string>
+    <string name="w_state_no_devices">繋ぐ先を足すと、着信がほかの端末でも鳴ります</string>
+    <string name="w_state_ready_one">用意できています。着信が %1$d 台で鳴ります</string>
+    <string name="w_state_ready_other">用意できています。着信が %1$d 台で鳴ります</string>
+    <string name="w_help_no_shizuku">Shizuku のアプリを開くと自分で起きます（Wi-Fi につながっている時）。起きたらこの画面に戻ってください</string>
+    <string name="w_help_no_grant">下の釦を押して、出た窓で「常に許可」を選んでください。通話の音の出し入れ・応答・録音に使います</string>
+    <string name="w_help_no_phone">着信を知るための権限です。下の釦を押して、出た窓を「許可」にしてください</string>
+    <string name="w_btn_open_shizuku">Shizuku を開く</string>
+    <string name="w_btn_grant_shizuku">Shizuku の許しをもらう</string>
+    <string name="w_btn_phone_perm">電話の権限を許す</string>
+
+    <!-- 長さ（dur） -->
+    <string name="w_dur_s">%1$d秒</string>
+    <string name="w_dur_ms">%1$d分%2$d秒</string>
+
+    <!-- 最近の通話の右（callRight） -->
+    <string name="w_cr_end">ほかの端末で出た</string>
+    <string name="w_cr_phone">電話機で出た</string>
+    <string name="w_cr_missed">不在</string>
+    <string name="w_cr_rejected">ほかの端末で断った</string>
+    <string name="w_cr_gone">出る前に切れた</string>
+    <string name="w_cr_answer_failed">出られなかった</string>
+    <string name="w_cr_nopc">繋ぐ先に繋がらず</string>
+    <string name="w_cr_video">ビデオに替わったので切った</string>
+    <string name="w_cr_f7video">ビデオ通話なので回線の電話に戻した</string>
+    <string name="w_cr_f7ring">ビデオ通話なので回線の電話で鳴らしたまま</string>
+    <string name="w_cr_other">途中で止まった</string>
+
+    <!-- 最近の通話の添え（callSub） -->
+    <string name="w_cs_rec_f7">録音は「回線の電話で話した」の行</string>
+    <string name="w_cs_rec_app">録音は通話録音アプリ</string>
+    <string name="w_cs_on_pc_for">%1$s で %2$s</string>
+    <string name="w_cs_no_device_rec">繋ぐ先に繋がらなかった（%1$s）</string>
+    <string name="w_cs_no_device">繋ぐ先に繋がらなかった</string>
+    <string name="w_cs_rec_app_skip">録音は通話録音アプリ（休ませられなかった）</string>
+    <string name="w_cs_rec_off">録音しない設定</string>
+    <string name="w_cs_silent">録音が無音</string>
+    <string name="w_cs_recorded">録音あり</string>
+    <string name="w_cs_not_recorded">録音できなかった</string>
+    <string name="w_cs_guard_ng">通話録音アプリがまだ戻っていない</string>
+
+    <!-- 回線の電話で話した通話（f7Sub・履歴・前の着信） -->
+    <string name="w_f7_app_phone">電話</string>
+    <string name="w_f7_out">回線の電話からかけた</string>
+    <string name="w_f7_in">回線の電話で出た</string>
+    <string name="w_f7_talk">回線の電話で話した</string>
+
+    <!-- 折り返す（受け手） -->
+    <string name="w_missed">出られませんでした</string>
+    <string name="w_missed_who">出られませんでした %1$s</string>
+    <string name="w_ended">通話が終わりました</string>
+    <string name="w_ended_who">通話が終わりました %1$s</string>
+    <string name="w_redial_left_one">折り返せます（あと %1$d 秒）</string>
+    <string name="w_redial_left_other">折り返せます（あと %1$d 秒）</string>
+    <string name="w_dialing">%1$s へ発信中</string>
+    <string name="w_toll">通話料がかかります</string>
+    <string name="w_away">線が切れました・つなぎ直しています…</string>
+    <string name="w_bye_other">ほかの端末が折り返しました</string>
+    <string name="w_bye_ring">新しい着信が来ました</string>
+    <string name="w_bye_time">折り返せる時間が過ぎました</string>
+    <string name="w_bye_gone">折り返せなくなりました</string>
+
+    <!-- 折り返せなかった訳（dialRefused） -->
+    <string name="w_dr_deny">この端末からの発信は許されていません（回線の電話のつむぎで許してください）</string>
+    <string name="w_dr_rule">この番号へは回線の電話機からかけてください</string>
+    <string name="w_dr_emergency">緊急の電話はこの回線の電話機からかけてください</string>
+    <string name="w_dr_intl">国際電話は回線の電話機からかけてください</string>
+    <string name="w_dr_code">記号（* や #）の付いた番号はこの端末からかけられません</string>
+    <string name="w_dr_form">市外局番から入れてください</string>
+    <string name="w_dr_busy">回線が話し中です</string>
+    <string name="w_dr_wait">今は折り返せません。少し待ってからもう一度</string>
+    <string name="w_dr_gone">もう折り返せません（時間が過ぎました）</string>
+    <string name="w_dr_rate">続けてかけすぎです。少し待ってからもう一度</string>
+    <string name="w_dr_fail">発信できませんでした</string>
+    <string name="w_dr_app">このアプリでの発信はまだ出来ません</string>
+    <string name="w_dr_timeout">回線の電話が返事をしません（Shizuku が止まっているかもしれません）</string>
+    <string name="w_dr_full">中継が混んでいます。少し待ってからもう一度</string>
+    <string name="w_dr_repair">回線の電話と組み合わせ直してください（⚙ の「この端末で取る」から）</string>
+    <string name="w_dr_unreach">回線の電話に届きません</string>
+    <string name="w_dr_seat">ほかの通話の途中です</string>
+    <string name="w_dr_cut">かけるのをやめました</string>
+    <string name="w_dr_other">折り返せませんでした</string>
+
+    <!-- かける頁（受け手） -->
+    <string name="w_out_offline">回線の電話に届きません（回線の電話が Wi-Fi に居て、つむぎと Shizuku が動いている時に使えます）</string>
+    <string name="w_out_money">回線の電話の SIM（LINEMO）から発信します。通話料は回線の電話の契約にかかります</string>
+
+    <!-- 受け手からの発信を待つ係（lineWait） -->
+    <string name="w_lw_up">受け手からの発信を待っています</string>
+    <string name="w_lw_down">中継につなぎ直しています</string>
+    <string name="w_lw_wifi">Wi-Fi に居ない時は待ちません</string>
+    <string name="w_lw_away">許可したネットワークに居ない時は待ちません（「外の時も鳴らす」の受け手が無い）</string>
+    <string name="w_lw_shizuku">Shizuku が止まっているので待っていません</string>
+    <string name="w_lw_none">発信を許した受け手がいません</string>
+    <string name="w_lw_recv">この電話は「この端末で取る」が入なので、受け手からの発信は待ちません（同じ宛先で取り合うため）</string>
+    <string name="w_lw_off">止まっています</string>
+
+    <!-- 折り返しの終わり（dialEnded） -->
+    <string name="w_de_lost">切れました</string>
+    <string name="w_de_done">終わりました</string>
+    <string name="w_de_no_reply">回線から返事がありません</string>
+    <string name="w_de_stop">待ち受けを止めました</string>
+    <string name="w_de_busy_there">相手は話し中でした</string>
+    <string name="w_de_noanswer">相手が出ませんでした</string>
+    <string name="w_de_line_lost">回線の電話との線が切れました</string>
+
+    <!-- 回線: 受け手からかけた通話（outLine・outNote・outRight） -->
+    <string name="w_out_line">%1$s から発信</string>
+    <string name="w_out_note">%1$s から %2$s へ発信</string>
+    <string name="w_or_end">話した</string>
+    <string name="w_or_busy_there">相手が話し中</string>
+    <string name="w_or_noanswer">相手が出なかった</string>
+    <string name="w_or_lost">途中で切れた</string>
+    <string name="w_or_fail">発信できなかった</string>
+    <string name="w_or_deny">許していない端末</string>
+    <string name="w_or_rule">かけない番号</string>
+    <string name="w_or_busy">話し中で断った</string>
+    <string name="w_or_rate">続けてかけすぎ</string>
+    <string name="w_or_gone">時間が過ぎた</string>
+
+    <!-- 連携を断られた訳（pairRefused） -->
+    <string name="w_pr_code">QR の期限が切れています。繋ぐ先の側で QR を出し直してください</string>
+    <string name="w_pr_version">繋ぐ先とアプリの版が合いません</string>
+    <string name="w_pr_busy">繋ぐ先が取り込み中です。少し待ってからもう一度</string>
+    <string name="w_pr_off">繋ぐ先の側で、この電話を「鳴らさない」にしてあります</string>
+    <string name="w_pr_other">繋ぐ先に断られました</string>
+
+    <!-- 権限の名前（点検の「付けられなかった物」） -->
+    <string name="w_perm_phone_state">着信の知らせ</string>
+    <string name="w_perm_call_log">通話履歴</string>
+    <string name="w_perm_contacts">連絡先</string>
+    <string name="w_perm_camera">カメラ</string>
+    <string name="w_perm_autostart">自動起動</string>
+    <string name="w_perm_battery">電池の例外</string>
+
+    <!-- 自動起動 -->
+    <string name="w_autostart_off">自動起動が切れています。着信で起きられません。押して入にしてください ›</string>
+    <string name="w_autostart_note_title">%1$s を新しくした時に自動起動が切れました</string>
+    <string name="w_autostart_note_text">押して入にしてください</string>
+
+    <!-- 受け手の履歴の右（historyRight） -->
+    <string name="w_hr_me">この端末で出た</string>
+    <string name="w_hr_rejected">この端末で断った</string>
+    <string name="w_hr_out">折り返した</string>
+    <string name="w_hr_out_fail">折り返した（つながらず）</string>
+    <string name="w_hr_missed">出られなかった</string>
+
+    <!-- ⚙ の点検（diag） -->
+    <string name="w_diag_hint">「点検する」を押すと、動ける状態かを確かめます</string>
+    <string name="w_diag_boot">係の下ごしらえに失敗: %1$s</string>
+    <string name="w_diag_intercept">通話の音の出し入れ: %1$s</string>
+    <string name="w_diag_can">できる</string>
+    <string name="w_diag_cannot">できない（この機種では繋げません）</string>
+    <string name="w_diag_recorder">通話録音アプリ: %1$s</string>
+    <string name="w_diag_rec_none">入っていない</string>
+    <string name="w_diag_rec_none_keep">入っていない（録音はつむぎだけ）</string>
+    <string name="w_diag_rec_live_keep">動いている（つむぎと二重に録る恐れ・係が外し直します）</string>
+    <string name="w_diag_rec_paused">休ませている（録音はつむぎ）</string>
+    <string name="w_diag_rec_live">動いている</string>
+    <string name="w_diag_rec_disabled">止めてある</string>
+    <string name="w_diag_rec_off">つながっていない</string>
+    <string name="w_diag_lock">通話録音アプリを休ませた印が残っている</string>
+    <string name="w_diag_recall">回線の電話で話した通話: %1$s</string>
+    <string name="w_diag_cam">LINE のカメラの守り: %1$s</string>
+    <string name="w_diag_cam_on">かけている（取り次ぎ中）</string>
+    <string name="w_diag_cam_left">戻し残しあり（係が戻します）</string>
+    <string name="w_diag_cam_ignore">休み（ただし LINE のカメラは止まっている＝設定で止めたか、控えの無い戻し残し）</string>
+    <string name="w_diag_cam_off">休み</string>
+    <string name="w_diag_callstate">電話の様子は予備の道で見ている</string>
+    <string name="w_diag_autostart_on">自動起動: 入</string>
+    <string name="w_diag_autostart_off">自動起動: 切れている（着信で起きられません）</string>
+    <string name="w_diag_perms_ok">係（shell）の権限: そろっている</string>
+    <string name="w_diag_perms_miss">係（shell）に無い権限: %1$s</string>
+    <string name="w_diag_setup_ng">付けられなかった物: %1$s</string>
+    <string name="w_diag_last_call">前の通話（%1$s）: %2$s</string>
+    <string name="w_diag_last_ring">前の着信（%1$s）: %2$s</string>
+
+    <!-- 点検の回線の電話の居場所（place） -->
+    <string name="w_place">回線の電話の居場所: %1$s</string>
+    <string name="w_place_in">中（許可したネットワーク）＝全部の繋ぐ先で鳴らす</string>
+    <string name="w_place_out">外（許可したネットワークに居ない）＝「外の時も鳴らす」の先だけ鳴らす</string>
+    <string name="w_place_unknown">分からない＝全部の繋ぐ先で鳴らす（取りこぼさない側）</string>
+
+    <!-- 前の着信（lastRing） -->
+    <string name="w_lr_tail_one">%1$s（回線の電話が外なので %2$d 台は鳴らさなかった）</string>
+    <string name="w_lr_tail_other">%1$s（回線の電話が外なので %2$d 台は鳴らさなかった）</string>
+    <string name="w_lr_away">回線の電話が外なので鳴らさなかった（回線の電話だけで鳴った）</string>
+    <string name="w_lr_started">繋ぎにいった</string>
+    <string name="w_lr_nopc">繋ぐ先が無い</string>
+    <string name="w_lr_idle">もう通話中だった</string>
+    <string name="w_lr_error">係の失敗</string>
+    <string name="w_lr_check">%1$s（要確認）</string>
+    <string name="w_lr_app_skip">%1$s は取り次がない（%2$s）</string>
+    <string name="w_lr_app_off">%1$s は取り次がない（⚙ で切ってある）</string>
+    <string name="w_lr_app_idle">着信の知らせはもう無かった</string>
+
+    <!-- 点検の recall の行（recall） -->
+    <string name="w_rc_none">係が動いていない</string>
+    <string name="w_rc_app">録音アプリに任せる（⚙ で切ってある）</string>
+    <string name="w_rc_baton">つむぎが録る</string>
+    <string name="w_rc_ng">録音アプリを休ませられない（録音アプリに任せている）</string>
+    <string name="w_rc_wait">通話が終わったらつむぎに替わる（今は録音アプリ）</string>
+    <string name="w_rc_rec_line">LINE を録っている</string>
+    <string name="w_rc_rec_phone">電話を録っている</string>
+
+    <!-- LINE の着信を取り次がない訳（lineSkip） -->
+    <string name="w_ls_video">ビデオ通話なので</string>
+    <string name="w_ls_video_q">ビデオか分からないので</string>
+    <string name="w_ls_voice_q">知らせの文が音声通話と分からないので</string>
+    <string name="w_ls_style">通話の型の知らせでないので</string>
+    <string name="w_ls_button">応答の釦が無いので</string>
+    <string name="w_ls_user">別のユーザー（デュアルアプリ等）の LINE なので</string>
+    <string name="w_ls_app_q">このアプリの知らせの見分け方をまだ確かめていないので</string>
+
+    <!-- 相手の名前の印を画面に出す形（whoShow） -->
+    <string name="w_who_ring">着信</string>
+    <string name="w_who_private">非通知</string>
+    <string name="w_who_other">相手</string>
+    <string name="w_who_tail4">下4桁 %1$s</string>
+    <string name="w_who_call">通話</string>
+
+    <!-- 回線の電話の録音の出来（LineRec.say） -->
+    <string name="c_f7_ok">つむぎが録った</string>
+    <string name="c_f7_app">録音は通話録音アプリ</string>
+    <string name="c_f7_none">録音なし（通話録音アプリも無い）</string>
+    <string name="c_f7_empty">つむぎの録音のファイルが無い</string>
+    <string name="c_f7_zero">つむぎの録音が 0 秒</string>
+    <string name="c_f7_silent">つむぎの録音が無音（大きさ 0）</string>
+    <string name="c_f7_far0">つむぎの録音で相手の声が無音</string>
+    <string name="c_f7_near0">つむぎの録音で自分の声が無音</string>
+    <string name="c_f7_farx">つむぎの録音に相手の声が無い（写せなかった）</string>
+    <string name="c_f7_nearx">つむぎの録音に自分の声が無い（マイクを開けなかった）</string>
+
+    <!-- 録音アプリに任せた訳（LineRec.whyApp） -->
+    <string name="c_why_mid">つむぎの係が起きた時にはもう通話中だった</string>
+    <string name="c_why_ng">通話録音アプリを休ませられなかった</string>
+    <string name="c_why_off">⚙ で切ってある</string>
+    <string name="c_why_busy">別の通話を録っている最中だった</string>
+    <string name="c_why_fail">つむぎが録れなかった＝その通話の残りは通話録音アプリへ</string>
+    <string name="c_why_other">SIM とも LINE とも分からない通話＝通話録音アプリへ</string>
+
+    <!-- 許す網の画面の言葉（Nets.describe） -->
+    <string name="c_nets_wifi">この電話と同じ Wi-Fi の網</string>
+    <string name="c_nets_none">無し</string>
+
+    <!-- 回線の係（shell/VoipCall）が回線の電話へ出す通知（BridgeService.note）。%1$s＝相手のアプリの名前（LINE・Telegram 等）。
+         係は Resources の無いプロセスなので、いつも日本語の表（TxtJa）から引く。試験（test/emu）が「切れませんでした」「回線の電話への知らせ」を記録で見ている。 -->
+    <string name="v_note_title">つむぎ</string>
+    <string name="v_why_stop">つむぎの取り次ぎを打ち切りました</string>
+    <string name="v_why_settings">⚙ で取り次ぎを切りました</string>
+    <string name="v_why_recv_cut">受け手で切りました</string>
+    <string name="v_why_link_lost">受け手との接続が切れて戻りません</string>
+    <string name="v_note_cant_cut">%1$s の通話を回線の電話で切ってください（%2$s・%1$s はつむぎから切れません・相手には無音が流れています）</string>
+    <string name="v_note_cut_stop">%1$s の通話を回線の電話で切ってください（つむぎの取り次ぎを打ち切りました）</string>
+    <string name="v_note_end_cant">%1$s の通話を回線の電話で切ってください（つむぎの取り次ぎを終えましたが、%1$s はつむぎから切れません）</string>
+    <string name="v_note_end_cut">%1$s の通話を切りました（つむぎの取り次ぎを終えたため）</string>
+    <string name="v_note_end_fail">%1$s の通話を回線の電話で切ってください（つむぎの取り次ぎを終えましたが、つむぎから切れませんでした）</string>
+    <string name="v_note_down_cant">%1$s の通話を確かめてください（つむぎの係が止まりました・%1$s はつむぎから切れません・回線の電話で切ってください）</string>
+    <string name="v_note_down_sent">%1$s の通話を確かめてください（つむぎの係が止まりました・終了を送りました）</string>
+    <string name="v_note_down_fail">%1$s の通話を確かめてください（つむぎの係が止まりました・つむぎから切れませんでした）</string>
+    <string name="v_note_sim_took">%1$s の通話は回線の電話に戻しました（SIM の電話に出たため）</string>
+    <string name="v_note_video_gone">ビデオ通話に替わりました（受け手は切りました・%1$s の通話を回線の電話で切ってください）</string>
+    <string name="v_note_video_ring">ビデオ通話です。回線の電話で出てください</string>
+    <string name="v_note_video_cam">ビデオ通話です。回線の電話で続けてください（カメラは通話が終わるまで止めています）</string>
+    <string name="v_note_video_cont">ビデオ通話です。回線の電話で続けてください</string>
+    <string name="v_note_late_cant">%1$s の通話が回線の電話で繋がっています（受け手には繋がっていません・%1$s はつむぎから切れません・回線の電話で切ってください）</string>
+    <string name="v_note_late_fail">%1$s の通話が回線の電話で繋がっています（つむぎから切れませんでした）</string>
+    <string name="v_note_late_notify">%1$s の通話が回線の電話で繋がっています（受け手には繋がっていません）</string>
+    <string name="v_note_hush_fail">%1$s の通話を回線の電話で切ってください（つむぎから切れませんでした・相手には無音が流れています）</string>
+    <string name="v_note_link_fail">%1$s の通話を回線の電話で切ってください（受け手との接続が切れ、つむぎから切れませんでした・相手には無音が流れています）</string>
+    <string name="v_note_link_cut">%1$s の通話を切りました（受け手との接続が切れて戻らなかったため）</string>
+</resources>

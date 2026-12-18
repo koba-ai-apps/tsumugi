@@ -1,0 +1,4 @@
+build/
+__pycache__/
+# 試しで取り出した通話の音（相手の声）をリポジトリに入れない（probe/README-voip.md）
+*.wav

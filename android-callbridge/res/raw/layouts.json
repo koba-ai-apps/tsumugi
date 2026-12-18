@@ -1,0 +1,19 @@
+{"layouts": [
+  {"id": "1", "name": "lay_1_name",
+   "top": ["parent"],
+   "tabs": {
+     "history": ["line_state", "recv_switch", "link_state", {"part": "history", "avatar": true, "call": true}, "targets", "calls"],
+     "dial": ["dial"],
+     "links": ["links"]},
+   "bottom": ["nav"]},
+  {"id": "2", "name": "lay_2_name",
+   "top": ["parent"],
+   "body": ["line_state",
+            {"group": "grp_this_phone", "parts": ["recv_switch", "link_state", "dial_row"]},
+            {"group": "grp_history", "parts": ["history"]},
+            "targets", "calls"]},
+  {"id": "3", "name": "lay_3_name",
+   "top": ["parent"],
+   "body": ["line_state", "recv_switch", "link_state", {"part": "history", "avatar": true, "call": true}, "targets", "calls"],
+   "float": ["fab"]}
+]}

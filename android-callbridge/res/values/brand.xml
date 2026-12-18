@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pc/brand.py が ../brand.json から書き出す（手で直さない） -->
+<resources>
+    <string name="app_name">Tsumugi</string>
+</resources>

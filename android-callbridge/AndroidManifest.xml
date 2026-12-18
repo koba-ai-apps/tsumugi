@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 版の番号・minSdk・targetSdk は build.sh が aapt2 link で入れる -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="io.github.kobaaiapps.tsumugi">
+
+    <!-- つむぎ: 回線の電話にかかってきた電話を、繋いだ PC で鳴らして出て話す。通話中の仕事（PC へ繋ぐ・応答・音の出し入れ・録音）は
+         Shizuku の shell の係（shell/BridgeService）がする。アプリは着信を知って係を起こすだけ＝裏で動き続ける物は無い。
+         INTERNET … 画面を開いている間に PC へ届くかを見る・QR の連携・新しい版と「直してほしい」（配り口の中継サーバー）
+         READ_PHONE_STATE … 着信の知らせ（PHONE_STATE）を受ける
+         READ_CALL_LOG・READ_CONTACTS … PC の窓に「誰から」を出す（番号は外へ出さない＝連絡先の名前か下4桁だけ）。無くても動く（「着信」と出る）
+         CAMERA … 連携の QR を写す時だけ -->
+    <!-- 受け手の役（0.3・Android 11 から・既定は切・recv/）: 回線の電話の着信を中継サーバーごしに受けて、この電話で鳴らして出て話す。
+         入にした時だけ、待ち受けの係（recv/RecvService・前面のサービス）が中継へ細い線を1本つなぎっぱなしにする。
+         FOREGROUND_SERVICE・FOREGROUND_SERVICE_SPECIAL_USE … 待ち受けの係（14 以上は種類 specialUse。dataSync は 15 で1日6時間の上限があるので使わない）
+         FOREGROUND_SERVICE_MICROPHONE・RECORD_AUDIO … 通話の係（recv/TalkService・［出る］の画面から始める）とマイク
+         MODIFY_AUDIO_SETTINGS … 通話の形（MODE_IN_COMMUNICATION）・受話口とスピーカーの切り替え
+         POST_NOTIFICATIONS・USE_FULL_SCREEN_INTENT … 待ち受けの知らせと、鍵のかかった画面にも出る着信の知らせ
+         VIBRATE … 着信の振動
+         WAKE_LOCK … 着信を捌く間（呼ばれてから鳴るまで・鳴っている間・通話中）だけ CPU を起こしておく（常には持たない）
+         ACCESS_NETWORK_STATE … 網の替わりを見る（モバイル通信だけの時は繋ぎにいかない）
+         RECEIVE_BOOT_COMPLETED … 再起動の後に待ち受けを起こし直す（受け手の役が入の時だけ）
+         REQUEST_IGNORE_BATTERY_OPTIMIZATIONS … 「用意」から電池の最適化の例外の窓を開く -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- 折り返し（0.4・回線の電話）: 受け手からかけた通話の間に shell の係が死んだら、見張り（DialWatch）が最後の手でアプリ自身が切る。
+         許しは「用意」の時に係が pm grant で付ける（画面からは求めない） -->
+    <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
+    <!-- Shizuku の係を使う許し（Shizuku の部品 libs/shizuku-provider の決まり） -->
+    <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
+
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <!-- Shizuku が入っているかを見る（権限ではない）。受け手の「用意」から開く機種の設定（Xiaomi の自動起動・ほかの許し／電池の節約の画面）も -->
+    <queries>
+        <package android:name="moe.shizuku.privileged.api" />
+        <package android:name="com.miui.securitycenter" />
+        <intent>
+            <action android:name="android.settings.BATTERY_SAVER_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.PICK" />
+            <data android:mimeType="vnd.android.cursor.dir/phone_v2" />
+        </intent>
+    </queries>
+
+    <!-- http を許すのは配り口（組む時の既定 update.hosts＝配り口は中継サーバーの LAN と Tailscale）だけ。PC へは TLS（証明書の指紋留め）
+         写さない: allowBackup=false に加え、Android 12 からの電話の引っ越し（端末から端末）とクラウドの控えからも全部外す（data_extraction_rules＝
+         受け手の秘密鍵・回線の札を別の電話へ写さない） -->
+    <!-- 2026-11-28: BatonApp＝起動で核の字（core/Txt）に今の言語の Resources を渡す。localeConfig＝13 以上の電話の設定の「アプリの言語」に
+         日本語と English を出す（res/xml/locales_config.xml）。画面の字は res/values（英語）と res/values-ja（日本語） -->
+    <application
+        android:name=".BatonApp"
+        android:label="@string/app_name"
+        android:icon="@drawable/ic_launcher"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:localeConfig="@xml/locales_config"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:supportsRtl="false">
+
+        <meta-data android:name="moe.shizuku.client.V3_SUPPORT" android:value="true" />
+
+        <activity
+            android:name=".MainActivity"
+            android:theme="@android:style/Theme.DeviceDefault.DayNight"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 受け手からかける（0.4b）: 選んだ文字のメニューと共有の「つむぎでかける」。開くのは本体の画面のかける頁（確かめの欄を必ず通る＝
+             ほかのアプリから渡された番号は、相手と番号を見せて［かける］を押すまでかけない）。既定は出さず、回線が発信を許した受け手だけ
+             アプリが入にする（Recv.syncDialEntry）＝回線の電話や許されていない端末のメニューには出ない -->
+        <activity-alias
+            android:name=".DialEntry"
+            android:targetActivity=".MainActivity"
+            android:label="@string/dial_entry_label"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="text/x-vcard" />
+                <data android:mimeType="text/vcard" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- 着信の知らせ。PHONE_STATE は Android が守っている知らせ（システムしか送れない）。念のため送り手に MODIFY_PHONE_STATE（システムだけが持つ）も求める
+             ＝ほかのアプリが偽の「鳴った」を送って PC を鳴らせない。shell の係も本当の電話の様子を見てから動く -->
+        <receiver
+            android:name=".RingReceiver"
+            android:permission="android.permission.MODIFY_PHONE_STATE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.PHONE_STATE" />
+            </intent-filter>
+        </receiver>
+
+        <!-- LINE の見張り（設計メモ（非公開） の 2）: Android の知らせを読む係。見るのは LINE の通話の知らせだけ（ほかは1行目で捨てる・中身は記録しない）。
+             既定は止めてある（enabled=false）。⚙ の「LINE の着信も回す」を入にした時だけ部品を有効にし、係が知らせを読む許しを入れる。
+             BIND_NOTIFICATION_LISTENER_SERVICE＝Android（システム）だけが結べる -->
+        <service
+            android:name=".LineSpy"
+            android:enabled="false"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- LINE の釦を押すためだけの見えない一瞬の画面（PressActivity）。Android 16 は画面を持たない係（shell）が送った釦を裏から開く縛りで止める
+             ＝係が am start で開き、画面を持ったつむぎが押してすぐ閉じる。開けるのは DUMP を持つ者（shell）だけ -->
+        <activity
+            android:name=".PressActivity"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:permission="android.permission.DUMP"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:showWhenLocked="true"
+            android:taskAffinity="io.github.kobaaiapps.tsumugi.press" />
+
+        <!-- shell の係から「通話が済んだ」を受ける（最近の通話に載せる）。DUMP を持つ送り手（shell）からだけ届く -->
+        <receiver
+            android:name=".DoneReceiver"
+            android:permission="android.permission.DUMP"
+            android:exported="true" />
+
+        <!-- 折り返し（0.4）: shell の係から「受け手からの折り返しで発信した」を受けて見張りを起こす。DUMP を持つ送り手（shell）からだけ届く -->
+        <receiver
+            android:name=".DialReceiver"
+            android:permission="android.permission.DUMP"
+            android:exported="true" />
+
+        <!-- 折り返しの見張り（受け手からかけた通話の間だけ・係が死んだら通話を切る・14 以上は種類 specialUse） -->
+        <service
+            android:name=".DialWatch"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="別の端末から頼まれてこの電話の回線でかけた通話の間だけ、通話を受け持つ係が生きているかを見張り、係が消えたら通話を切る（置き去りの通話を作らない）" />
+        </service>
+
+        <!-- 受け手からいつでもかける（0.4b・回線の電話）: 発信を許した受け手がある時だけ、Wi-Fi の間は中継へ待ちの線を1本持つ（知らせ「つむぎ 待ち受け中（受け手からの発信）」）。
+             14 以上は種類 specialUse -->
+        <service
+            android:name=".LineWait"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="許可したネットワーク（同じ Wi-Fi・Tailscale）にある自前の中継サーバーへ、Wi-Fi の間だけ細い線を1本つなぎっぱなしにする。組み合わせた別の電話から、この電話の回線で発信を頼まれた時に受けるため（他社のクラウドの呼び出しは使わない）" />
+        </service>
+
+        <!-- アプリの中だけ: 回線の待ちの係の目覚まし -->
+        <receiver
+            android:name=".LineWait$Alarm"
+            android:exported="false" />
+
+        <!-- 版を上げた直後（システムだけが送る知らせ）: 回線の役なら係に1回点検させ、Xiaomi の OS が自動起動を切っていたら知らせを1つ出す（常駐しない） -->
+        <receiver
+            android:name=".UpdatedReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 試し（adb・shell からだけ）: カメラで読んだ物として QR の字を入れる -->
+        <receiver
+            android:name=".QrTextReceiver"
+            android:permission="android.permission.DUMP"
+            android:exported="true" />
+
+        <!-- Shizuku が binder を渡す口（Shizuku の部品の決まり） -->
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="io.github.kobaaiapps.tsumugi.shizuku"
+            android:multiprocess="false"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
+        <!-- 更新の答え（Android の PackageInstaller から・よそのアプリからは来ない） -->
+        <receiver android:name="io.github.kobaaiapps.update.Done" android:exported="false" />
+
+        <!-- ==== 受け手の役（recv/） ==== -->
+        <!-- 待ち受けの係（中継への線を1本・知らせ「つむぎ 待ち受け中」）。14 以上は種類 specialUse（訳は下の札） -->
+        <service
+            android:name=".recv.RecvService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="許可したネットワーク（同じ Wi-Fi・Tailscale）にある自前の中継サーバーへ、細い線を1本つなぎっぱなしにする。別の電話にかかってきた着信を、この電話で鳴らすため（他社のクラウドの呼び出しは使わない）" />
+        </service>
+
+        <!-- 通話の係（マイクと通話の音）。［出る］の画面から始める（Android 11 から、裏で始めた係はマイクを使えない）。
+             specialUse は、マイクの種類で前面にできなかった時に、前面にしてからすぐ止まるための逃げ道（前面にする前に止まると Android がアプリごと落とす） -->
+        <service
+            android:name=".recv.TalkService"
+            android:exported="false"
+            android:foregroundServiceType="microphone|specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="通話の係がマイクを使えなかった時に、前面にしてからすぐ止まるためだけに使う（その間は何もしない）" />
+        </service>
+
+        <!-- 着信と通話中の画面（鍵がかかっていても点いて出る・最近の一覧には出さない・本体の画面とは別の束） -->
+        <activity
+            android:name=".recv.RingActivity"
+            android:theme="@android:style/Theme.DeviceDefault.DayNight"
+            android:screenOrientation="portrait"
+            android:launchMode="singleTask"
+            android:taskAffinity="io.github.kobaaiapps.tsumugi.ring"
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:exported="false" />
+
+        <!-- 再起動の後・アプリを更新した後に待ち受けを起こし直す（どちらもシステムだけが送る知らせ・受け手の役が入の時だけ起きる） -->
+        <receiver
+            android:name=".recv.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- アプリの中だけ: 待ち受けの目覚まし・知らせの［切る］ -->
+        <receiver
+            android:name=".recv.RecvReceiver"
+            android:exported="false" />
+
+        <!-- 試し（adb・shell からだけ）: 受け手の役の入り切り・連携の QR の字・様子・中継の住所 -->
+        <receiver
+            android:name=".recv.RecvTestReceiver"
+            android:permission="android.permission.DUMP"
+            android:exported="true" />
+    </application>
+</manifest>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 0.5.11: ここは公開の組み方の物（http は全部断る＝配り口なし）。組む時は defaults.sh が組む時の既定（update.hosts＝新しい版・直してほしいの配り口）から
+     書き出した物（build/res-src の中）で置き換える＝私たちの組み方では配り口の住所だけ http を許す。PC・中継へは TLS（証明書の指紋留め）。それ以外の通信はしない -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

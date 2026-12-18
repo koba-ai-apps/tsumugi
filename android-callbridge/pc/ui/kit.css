@@ -1,0 +1,18 @@
+/* 写し元: 別アプリの共通部品 kit.css（開き方・閉じ方の共通部品・画面の決まり）。電話つなぎで使う所（押した時・下の札・2回押し）だけ写した。
+   値は android-common の Kit.java と同じ。色は ud.css の変数だけ＝ここに色を書かない。元が変わったら写し直す。 */
+
+/* 押したら必ず反応: 押した色（各頁の :active）＋わずかに縮む（0.95 倍・手元の形） */
+button, .kit-press{transition:transform .06s ease-out}
+button:not(:disabled):active, .kit-press:active{transform:scale(0.95)}
+@media (prefers-reduced-motion: reduce){button, .kit-press{transition:none}}
+
+/* 知らせ＝画面の下に重ねる札（3秒・和紙の地）。重ねる＝下の釦を動かさない */
+.kit-note{position:fixed; left:50%; bottom:calc(28px + env(safe-area-inset-bottom)); z-index:2000;
+  transform:translate(-50%, 12px); opacity:0; pointer-events:none; max-width:min(92vw, 520px);
+  padding:10px 18px; border-radius:14px; border:1px solid var(--line, #d8d0c0);
+  background:var(--card, #fbf8f2); color:var(--fg, #222226); box-shadow:0 4px 14px rgba(0,0,0,.18);
+  font-size:15px; line-height:1.45; text-align:center; transition:opacity .15s, transform .15s}
+.kit-note.on{opacity:1; transform:translate(-50%, 0)}
+
+/* 2回押しの構え（「もう一度押すと…」）: 強めの字で目立たせる */
+.kit-armed{color:var(--bad-text, var(--bad, #9e1f2a)) !important; border-color:var(--bad, #9e1f2a) !important}

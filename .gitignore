@@ -1,0 +1,7 @@
+build/
+__pycache__/
+*.wav
+*.apk
+*.keystore
+android-callbridge/private/
+android-callbridge/relay/defaults.properties

@@ -1,0 +1,7 @@
+/* 写し元: 別アプリの共通部品 ud.css（字と色「UD すっきり」・画面の決まりの正本＝android-common の Tokens.UD から作られる）。
+   要る変数の定義だけを写した。元が変わったら写し直す（値をここで直さない）。
+   書体はアプリに入れない（Windows 11 に BIZ UD が入っている）＝ @font-face は写さず、--font-ud の並びだけ電話つなぎの形にした。 */
+:root{--bg:#f3efe7;--card:#fbf8f2;--line:#d8d0c0;--fg:#222226;--muted:#5c574d;--accent:#b4472f;--accent-text:#a8402a;--on-accent:#ffffff;--good:#2d7a35;--bad:#9e1f2a;--warn:#9a5508;--pad:#eae4d8;--pressed:#e6dccb;--bad-text:#9e1f2a;--t-head:20px;--t-name:17px;--t-sum:15px;--t-small:14px;--t-button:22px;--t-result:22px;--leading:1.15;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#121315;--card:#1e2025;--line:#3a3d45;--fg:#f3f1ed;--muted:#b8b5af;--accent:#b8503a;--accent-text:#ee8a6f;--on-accent:#ffffff;--good:#2f7d3a;--bad:#a8323f;--warn:#d08a2a;--pad:#17191d;--pressed:#2b2e35;--bad-text:#f07a72;}}
+:root[data-theme="dark"]{--bg:#121315;--card:#1e2025;--line:#3a3d45;--fg:#f3f1ed;--muted:#b8b5af;--accent:#b8503a;--accent-text:#ee8a6f;--on-accent:#ffffff;--good:#2f7d3a;--bad:#a8323f;--warn:#d08a2a;--pad:#17191d;--pressed:#2b2e35;--bad-text:#f07a72;}
+:root{--font-ud:"BIZ UDPGothic","BIZ UDGothic","Yu Gothic UI",sans-serif}

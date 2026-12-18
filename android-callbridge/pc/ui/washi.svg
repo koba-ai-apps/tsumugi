@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260">
+  <!-- 写し元: 別アプリの共通部品 washi.svg（直す時は両方）。 -->
+  <!-- 明るい画面の和紙の地（10/7・自作＝SVG の雑音と光だけで描く）。細かい雑音を斜めの光で照らした浮き出し＋横に流れる細い繊維。地の色の上に重ねる（style.css と serve.py の DOC_CSS から /washi.svg で読む） -->
+  <filter id="e">
+    <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="3" stitchTiles="stitch"/>
+    <feDiffuseLighting lighting-color="#fff" surfaceScale="1.4" diffuseConstant="1">
+      <feDistantLight azimuth="225" elevation="55"/>
+    </feDiffuseLighting>
+  </filter>
+  <filter id="f">
+    <feTurbulence type="fractalNoise" baseFrequency=".012 .22" numOctaves="2" seed="9" stitchTiles="stitch"/>
+    <feColorMatrix values="0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .28  0 0 0 1.6 -.9"/>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#e)" opacity=".22"/>
+  <rect width="100%" height="100%" filter="url(#f)" opacity=".18"/>
+</svg>
