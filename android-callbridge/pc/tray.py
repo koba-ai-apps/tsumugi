@@ -3,7 +3,7 @@
   Shell      … 本物の Windows の口（隠し窓・Shell_NotifyIconW・メニュー・メッセージの輪）。run を呼んだ糸だけで使う
 印の絵と名前は brand.py（正本 ../brand.json）。様子ごとの印:
   idle＝朱（待ち受け中）／talk＝緑（通話中）／着信＝朱と緑が 0.5 秒ごとに入れ替わる／
-  nophone＝灰に朱の「＋」（電話をまだ足していない）／offline＝灰に斜めの線（電話から届く網にいない）
+  nophone＝灰に朱の「＋」のバッジ（電話をまだ追加していない）／offline＝灰に赤い「×」のバッジ（電話から届く網にいない）
 """
 import ctypes
 import os
@@ -18,7 +18,7 @@ TWO_PRESS_MS, TWO_PRESS_MIN_MS = 3000, 400   # ui/kit.js の 2回押しと同じ
 HINT_TITLE = "%s はここで待っています"
 HINT_TEXT = "窓を閉じても、電話が来ればこの PC で鳴ります。印を押すと窓が開き、右クリックで終われます。"
 # 右クリックのメニュー（番号・言葉・太字か）。None は区切りの線。項目を足す時はここに足し、Tray.command に動きを書く
-MENU = [(ID_OPEN, "開く", True), (ID_PAIR, "電話を足す", False), (ID_MIC, "マイクとスピーカーを試す", False), None,
+MENU = [(ID_OPEN, "開く", True), (ID_PAIR, "電話を追加", False), (ID_MIC, "マイクとスピーカーを試す", False), None,
         (ID_QUIT, QUIT_TEXT, False)]
 
 
@@ -40,7 +40,7 @@ def view(s, app):
     if call in ("answering", "active", "hanging"):
         return "active", (app + "・通話中" + who)[:120]
     if s.get("phones", 0) <= 0:
-        return "nophone", app + "・電話をまだ足していません"
+        return "nophone", app + "・電話をまだ追加していません"
     if not s.get("net", True):
         return "offline", app + "・電話から届きません（同じ Wi-Fi にも Tailscale にもいません）"
     tip = "%s・待ち受け中・電話%d台" % (app, s["phones"])
@@ -85,6 +85,13 @@ class Tray:
             self.net = bool(self.server.hosts())
         except Exception:   # noqa: BLE001 — 調べられない時は「届く」のまま
             self.net = True
+        self.server.net_ok = self.net   # 窓の帯も同じ判定を見る（変わっていれば受け手が窓へ status を送る）
+        push = getattr(self.server, "push_status", None)
+        if push is not None:
+            try:
+                push()
+            except Exception as e:   # noqa: BLE001 — 窓へ送れなくても印の判定は続ける
+                self.log("窓へ状態を送れませんでした（%s）" % type(e).__name__)
 
     def _net_loop(self):
         while not self.closed and not self.server.stopping:

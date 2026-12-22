@@ -38,6 +38,30 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *
  * 鍵が無い分、守りはここの確かめ: 取った apk は 大きさ・sha256 → パッケージ名・版・署名（今のアプリと同じ証明書か）を確かめてから
  * Android のインストールの画面（「インストール」を押すのは人）。各アプリの build.sh がこの部品のフォルダを javac に足して組み込む。
+ *
+ * 2026-12-18: 公開アプリの道＝GitHub の Releases（{@link Release}・書式と確かめはそちらの頭）。{@link Release#use} で設定した時だけ、
+ * {@link #check}・{@link #update} は HOSTS でなく {@code https://api.github.com/repos/<owner>/<repo>/releases/latest} に聞き、apk は
+ * Release の取る先から https だけでリダイレクトに付いていって取る（認証なし）。確かめは配り口の道と同じ（大きさ・sha256・パッケージ名・版・署名）。
+ * 設定しなければ今までどおり（配り口の道は変えない）。開いた時と1日1回の確かめ・「更新があります（<版>）」の通知は {@link Daily}、
+ * 通知を押した先の画面は {@link Fetch}。
+ *
+ * 組む時の選び方の例（各アプリの build.sh・defaults.sh・public/export.sh 側・ここでは替えない）:
+ * <pre>
+ *   core/Defaults.java（組む時に作る）に2つ足す:
+ *     public static final String UPDATE_RELEASE_REPO = "";   // 私たちの組み＝空（HOSTS の道）・公開の組み＝"koba-ai-apps/<リポジトリ>"
+ *     public static final String UPDATE_RELEASE_APP = "";    // 公開の組み＝apk の名前の頭（"<アプリの英字名>"＝<英字名>-<版>.apk）
+ *   export.sh は、写しの Defaults の2つを公開の値にする（UPDATE_HOSTS を空にするのと同じ所で）。
+ *   画面（起動の Activity）:
+ *     static { Release.use(Defaults.UPDATE_RELEASE_REPO, Defaults.UPDATE_RELEASE_APP); }   // 空＝切＝今までどおり
+ *     onCreate の中: Updater.atOpen(this);   // GitHub の道の時だけ: 1日1回の予約・通知の許可（Android 13〜・1回だけ聞く）・開いた時の確かめ
+ *   AndroidManifest.xml（公開の組み・私たちの組みにあっても害は無い）:
+ *     &lt;uses-permission android:name="android.permission.POST_NOTIFICATIONS" /&gt;
+ *     &lt;uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" /&gt;      （JobScheduler の「ネットがある時だけ」に要る）
+ *     &lt;uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" /&gt;    （任意・あれば再起動の後も1日1回が続く。無ければ次に開いた時に予約し直す）
+ *     &lt;service android:name="io.github.kobaaiapps.update.Daily" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false" /&gt;
+ *     &lt;activity android:name="io.github.kobaaiapps.update.Fetch" android:exported="false" android:theme="@android:style/Theme.DeviceDefault.Dialog" /&gt;
+ *     （INTERNET・REQUEST_INSTALL_PACKAGES・receiver Done は配り口の道と同じに要る）
+ * </pre>
  */
 public final class Updater {
     private Updater() {}
@@ -49,6 +73,9 @@ public final class Updater {
         SharedPreferences s = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         if (!s.getAll().isEmpty()) s.edit().clear().apply();
     }
+
+    /** 2026-12-18: 開いた時に1回（起動の Activity の onCreate・{@link Release#use} の後）。GitHub の道の時だけ動く＝{@link Daily#atOpen}。 */
+    public static void atOpen(android.app.Activity a) { Daily.atOpen(a); }
 
     // ---- 版
 
@@ -76,8 +103,11 @@ public final class Updater {
     /** 許可した網の中の配り口のサーバーに届かない時の訳（網の外で Tailscale の無いスマホ＝ほかの利用者の電話にも分かる言葉で）。 */
     public static final String AWAY = "Wi-Fi につないでから押してください（外では取れません）";
 
+    /** 2026-12-18: GitHub の道で届かない時の訳（許可した網の話はしない）。 */
+    public static final String OFFLINE = "インターネットに接続できません。接続を確かめてからもう一度お試しください";
+
     /** 画面に出す訳。 */
-    public static String why(Exception ex) { return ex instanceof Fail ? ex.getMessage() : AWAY; }
+    public static String why(Exception ex) { return ex instanceof Fail ? ex.getMessage() : Release.on() ? OFFLINE : AWAY; }
 
     /** 届かなかった（網の外・配り口のサーバーが止まっている等）か。開いた時の確かめでは黙っている。 */
     public static boolean away(Exception ex) { return !(ex instanceof Fail) || AWAY.equals(ex.getMessage()); }
@@ -92,6 +122,7 @@ public final class Updater {
      * 答えた住所も返す＝apk は同じ住所から取る。届いて断られた（403・404・形）時は次を試さない（Fail）。
      */
     private static Update.Got<Update.Info> checkAt(final Context c) throws IOException {
+        if (Release.on()) return new Update.Got<Update.Info>(null, checkRelease(c, Release.repo(), Release.app()));   // 2026-12-18: 公開の道
         return Update.firstReached(Update.hosts(), new Update.At<Update.Info>() {
             public Update.Info at(String host) throws IOException {
                 HttpURLConnection h = open(host, c, "latest");
@@ -120,6 +151,56 @@ public final class Updater {
         h.setInstanceFollowRedirects(false);
         h.setRequestProperty("Connection", "close");
         return h;
+    }
+
+    /**
+     * 2026-12-18: GitHub の Releases に最新版を聞く（今の版の名前より新しくなければ null・置いていない＝404 も null）。
+     * 届かない＝Fail でない IOException（画面の訳は OFFLINE）・届いて断られた・形が違う＝Fail。
+     */
+    static Update.Info checkRelease(Context c, String repo, String app) throws IOException {
+        HttpURLConnection h = openHttps(c, Release.latestUrl(repo));
+        try {
+            int code = h.getResponseCode();
+            if (code == 404) return null;   // まだ Release が無い
+            if (code == 403 || code == 429) throw new Fail("確かめる回数が多すぎます。しばらくしてからもう一度お試しください");   // 未認証の上限（1時間60回）
+            if (code != 200) throw new Fail("取得エラー（" + code + "）");
+            Update.Info i;
+            try {
+                i = Release.pick(new String(readAll(h.getInputStream(), 1024 * 1024), StandardCharsets.UTF_8), repo, app);
+            } catch (IllegalArgumentException ex) {
+                throw new Fail("更新の情報が正しくありません（" + ex.getMessage() + "）");
+            }
+            return Release.newer(i.name, currentName(c)) ? i : null;
+        } finally {
+            h.disconnect();
+        }
+    }
+
+    /** 2026-12-18: https だけで開き、リダイレクトに付いていく（{@link Release#next}・{@link Release#MAX_HOPS} まで）。答えの番号は読み済み。 */
+    private static HttpURLConnection openHttps(Context c, String url) throws IOException {
+        String u = url;
+        for (int hop = 0; ; hop++) {
+            if (!u.startsWith("https://")) throw new Fail("取得エラー（https でない）");
+            HttpURLConnection h = (HttpURLConnection) new URL(u).openConnection();
+            h.setConnectTimeout(15000);
+            h.setReadTimeout(30000);
+            h.setInstanceFollowRedirects(false);
+            h.setRequestProperty("User-Agent", c.getPackageName() + "/" + currentName(c));   // GitHub の API は User-Agent が無いと断る
+            if (hop == 0 && u.startsWith(Release.API)) {
+                h.setRequestProperty("Accept", "application/vnd.github+json");
+                h.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
+            }
+            int code = h.getResponseCode();
+            if (code != 301 && code != 302 && code != 303 && code != 307 && code != 308) return h;
+            String loc = h.getHeaderField("Location");
+            h.disconnect();
+            if (hop + 1 > Release.MAX_HOPS) throw new Fail("取得エラー（転送が多すぎる）");
+            try {
+                u = Release.next(u, loc);
+            } catch (IllegalArgumentException ex) {
+                throw new Fail("取得エラー（" + ex.getMessage() + "）");
+            }
+        }
     }
 
     private static byte[] readAll(InputStream in, int max) throws IOException {
@@ -232,10 +313,16 @@ public final class Updater {
         } catch (IOException ex) {
             throw new Fail("保存できません");
         }
-        HttpURLConnection h = open(host, c, "apk");
+        HttpURLConnection h;
+        try {   // 2026-12-18: GitHub の道は Release の取る先（https だけ・リダイレクトに付いていく）・配り口の道は答えた住所の /apk
+            h = i.url != null ? openHttps(c, i.url) : open(host, c, "apk");
+        } catch (IOException ex) {
+            f.delete();
+            throw ex;
+        }
         try {
             int code = h.getResponseCode();
-            if (code == 403) throw new Fail(AWAY);
+            if (code == 403 && i.url == null) throw new Fail(AWAY);   // 配り口の道だけ（GitHub の 403 は「取得エラー（403）」）
             if (code != 200) throw new Fail("取得エラー（" + code + "）");
             MessageDigest md = Update.digest();
             long got = 0;
@@ -267,15 +354,16 @@ public final class Updater {
         PackageManager pm = c.getPackageManager();
         PackageInfo got = pm.getPackageArchiveInfo(f.getPath(), PackageManager.GET_SIGNING_CERTIFICATES);
         if (got == null) throw new Fail("アプリのファイルとして読み込めません");
-        if (!c.getPackageName().equals(got.packageName)) throw new Fail("別のアプリのファイルです");
-        if (got.getLongVersionCode() != i.code || got.getLongVersionCode() <= current(c)) throw new Fail("バージョンが合いません");
         PackageInfo me;
         try {
             me = pm.getPackageInfo(c.getPackageName(), PackageManager.GET_SIGNING_CERTIFICATES);
         } catch (PackageManager.NameNotFoundException ex) {
             throw new Fail("今のアプリの署名を読めません");
         }
-        if (!Update.sameSigners(certs(me.signingInfo), certs(got.signingInfo))) throw new Fail("署名がいつもと違うため、更新しません");
+        // 2026-12-18: 決まりは Update.verifyWhy（パッケージ名 → 版（GitHub の道は版の名前もタグと同じ）→ 署名・UpdateTest／ReleaseTest で縛る）
+        String bad = Update.verifyWhy(c.getPackageName(), got.packageName, got.getLongVersionCode(), got.versionName, i, current(c),
+                certs(me.signingInfo), certs(got.signingInfo));
+        if (bad != null) throw new Fail(bad);
     }
 
     private static byte[][] certs(SigningInfo s) {
@@ -305,7 +393,8 @@ public final class Updater {
                 s.fsync(out);
             }
             Intent done = new Intent(c, Done.class).setAction(Done.action(c));
-            PendingIntent cb = PendingIntent.getBroadcast(c, sid, done, PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            PendingIntent cb = PendingIntent.getBroadcast(c, sid, done, PendingIntent.FLAG_UPDATE_CURRENT
+                    | (android.os.Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0));   // FLAG_MUTABLE は API 31 から（Android 11 には無い）
             waitingAt = android.os.SystemClock.elapsedRealtime();
             waiting = sid;   // 1.28（査読 R6 軽微7）: commit より先（Done が先に来ても下ろせる）
             s.commit(cb.getIntentSender());

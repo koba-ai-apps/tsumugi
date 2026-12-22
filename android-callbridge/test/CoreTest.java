@@ -74,6 +74,32 @@ import io.github.kobaaiapps.tsumugi.core.Words;
 public class CoreTest {
     static int fails = 0, n = 0;
 
+    /** 1.1.2: 係を自分で起こす端末の見分け・命令・問いの形。 */
+    static void ownStart() {
+        ok(io.github.kobaaiapps.tsumugi.core.OwnStart.needed("Mediatek", "mt6899") && io.github.kobaaiapps.tsumugi.core.OwnStart.needed(null, "mt6899"),
+                "自分で起こす: MediaTek の端末");
+        ok(!io.github.kobaaiapps.tsumugi.core.OwnStart.needed("QTI", "qcom") && !io.github.kobaaiapps.tsumugi.core.OwnStart.needed("Google", "tokay")
+                && !io.github.kobaaiapps.tsumugi.core.OwnStart.needed(null, null), "自分で起こす: ほかの端末（Snapdragon の回線の電話）は今までの UserService");
+        String t = "0123456789abcdef0123456789abcdef";
+        String c = io.github.kobaaiapps.tsumugi.core.OwnStart.command("/data/app/~~aB_-==/x.y-Zz==/base.apk", "a.b", "a.b.C", t, 7);
+        ok(c.startsWith("(CLASSPATH='/data/app/~~aB_-==/x.y-Zz==/base.apk' exec ") && c.contains("--nice-name=a.b:shell a.b.C " + t + " 7)")
+                && c.endsWith("&"), "自分で起こす: 命令の形（名前は UserService と同じ・裏へ回す）");
+        String[][] bad = {{"/a'b.apk", "a.b", t}, {"/a b.apk", "a.b", t}, {"/a;b.apk", "a.b", t}, {"/a.apk", "a.b;id", t}, {"/a.apk", "a.b", "xyz"}, {null, "a.b", t}};
+        int refused = 0;
+        for (String[] b : bad) {
+            try {
+                io.github.kobaaiapps.tsumugi.core.OwnStart.command(b[0], b[1], "a.b.C", b[2], 7);
+            } catch (IllegalArgumentException e) {
+                refused++;
+            }
+        }
+        ok(refused == bad.length, "自分で起こす: シェルの字になる物は断る（" + refused + "/" + bad.length + "）");
+        ok(t.equals(io.github.kobaaiapps.tsumugi.core.OwnStart.tokenFor(io.github.kobaaiapps.tsumugi.core.OwnStart.ask(7, t), 7))
+                && io.github.kobaaiapps.tsumugi.core.OwnStart.tokenFor("6 " + t, 7) == null && io.github.kobaaiapps.tsumugi.core.OwnStart.tokenFor("7 " + t + " x", 7) == null
+                && io.github.kobaaiapps.tsumugi.core.OwnStart.tokenFor("7 zz", 7) == null && io.github.kobaaiapps.tsumugi.core.OwnStart.tokenFor(null, 7) == null,
+                "自分で起こす: 同じ版への正しい問いだけ渡し直す");
+    }
+
     static void ok(boolean c, String what) {
         n++;
         if (c) System.out.println("ok   " + what);
@@ -139,6 +165,11 @@ public class CoreTest {
             System.exit(fails > 0 ? 1 : 0);
         }
         LateProbe late = new LateProbe();   // 15 秒かかるので裏で走らせ、最後に受け取る
+        ownStart();
+        short[] lr = {1, 10, 2, 20, 32000, 32000, -32000, -32000};
+        ok(java.util.Arrays.equals(Pcm.side(lr, 6, 0), new short[]{1, 2, 32000}) && java.util.Arrays.equals(Pcm.side(lr, 8, 1), new short[]{10, 20, 32000, -32000}),
+                "左右に分ける: 読めた分だけ・左と右");
+        ok(java.util.Arrays.equals(Pcm.add(Pcm.side(lr, 8, 0), Pcm.side(lr, 8, 1)), new short[]{11, 22, 32767, -32768}), "2つの声を足す: 割れる所は天井で止める");
         json();
         wire();
         pcm();

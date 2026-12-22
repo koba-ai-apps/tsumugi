@@ -147,6 +147,20 @@ public final class Pcm {
         return s;
     }
 
+    /** 2ch の片側（ch＝0 左・1 右）を取り出す。n＝16bit の数（2ch の枠の2倍）。 */
+    public static short[] side(short[] st, int n, int ch) {
+        short[] m = new short[n / 2];
+        for (int i = 0; i < m.length; i++) m[i] = st[2 * i + ch];
+        return m;
+    }
+
+    /** 2つの声を足す（割れる所は天井で止める）。長さは短い方。 */
+    public static short[] add(short[] a, short[] b) {
+        short[] m = new short[Math.min(a.length, b.length)];
+        for (int i = 0; i < m.length; i++) m[i] = clip(a[i] + b[i]);
+        return m;
+    }
+
     /** 2ch → 1ch（左右の平均）。n＝16bit の数（2ch の枠の2倍）。 */
     public static short[] mono(short[] st, int n) {
         short[] m = new short[n / 2];

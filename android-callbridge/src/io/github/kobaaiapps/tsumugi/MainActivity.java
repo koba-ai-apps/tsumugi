@@ -73,11 +73,14 @@ import io.github.kobaaiapps.tsumugi.core.VoipApps;
 import io.github.kobaaiapps.tsumugi.core.Words;
 import io.github.kobaaiapps.tsumugi.recv.Recv;
 import io.github.kobaaiapps.tsumugi.shell.BridgeService;
+import io.github.kobaaiapps.style.BandLook;
 import io.github.kobaaiapps.style.Kit;
 import io.github.kobaaiapps.style.Note;
 import io.github.kobaaiapps.style.Press;
 import io.github.kobaaiapps.style.SettingsKit;
 import io.github.kobaaiapps.style.Sheet;
+import io.github.kobaaiapps.style.StatusBand;
+import io.github.kobaaiapps.style.Tokens;
 import io.github.kobaaiapps.update.Feedback;
 import io.github.kobaaiapps.update.Update;
 import io.github.kobaaiapps.update.Updater;
@@ -112,12 +115,19 @@ public class MainActivity extends Activity {
     private FrameLayout root, settings, qrPage, pairPage;
     private LinearLayout setBody, pcBox, callBox, setPcBox, setupCard;
     private int setBottom;
+    // 2026-12-18（つむぎの画面刷新・計画 3.1）: 全画面の上の状態の帯。outer＝縦に 帯＋中身（root）。帯は並びの外の固定の枠＝設定などの全面ページが開いても残る
+    private LinearLayout outer;
+    private StatusBand band;
+    private String bandKey = "";
+    // 操作バー（recv_switch の見た目・計画 7.1）: この端末で受信［スイッチ］［発信］
+    private TextView barSub;
+    private Button barDial;
+    private View barBox;
     // 2026-11-28: 部品＋並べ方の表（Home が組む）
     private Home home;
     private Layouts.Table table;
     private Layouts.Layout layout;
-    private TextView parentName, parentSub, linkState;
-    private View parentDot;
+    private TextView linkState;
     private LinearLayout linksBox;
     private Button fab;
     private View dialContent, dockView;
@@ -163,7 +173,8 @@ public class MainActivity extends Activity {
     // ⚙ のまとまり（5 つ以上＝一覧→頁・4 つ以下＝セクション見出し＋開いたカード・画面の決まり 7本柱）
     private boolean pageMode;
     private final List<Grp> groups = new ArrayList<>();
-    private Grp recvGrp, pcGrp, tryGrp, fbGrp, appGrp;
+    private Grp recvGrp, pcGrp, tryGrp, fbGrp, appGrp, nameGrp, readyGrp;
+    static final String KEY_OPEN_NAME = "set_name_open", KEY_OPEN_READY = "set_ready_open";
     private Grp openGrp;
 
     /**
@@ -240,18 +251,33 @@ public class MainActivity extends Activity {
         setupPage.setVisibility(View.GONE);
         root.addView(setupPage, new FrameLayout.LayoutParams(-1, -1));
         FrameLayout.LayoutParams dl = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
-        dl.bottomMargin = home.navHeight();   // 新しい版の帯は下の帯（nav）の上
+        dl.bottomMargin = home.bottomHeight();   // 新しい版の帯は下の帯（操作バーと nav）の上
         dockView = buildDock();
         root.addView(dockView, dl);
         Sheet.toCutout(this);   // 和紙は切り欠きまで・字と釦は切り欠きの幅だけ避ける
-        root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+        // 状態の帯（計画 3.1・7.2）: root の上の縦の枠。キーボードで画面が縮んでも帯は残る（縮むのは root だけ）。帯にも root と同じ切り欠きの余白
+        band = new StatusBand(this, Style.colors(), Looks.type());
+        band.setSpeakPrefix(s(R.string.m_band_speak) + " ");
+        outer = new LinearLayout(this);
+        outer.setOrientation(LinearLayout.VERTICAL);
+        outer.setBackgroundColor(BG);
+        outer.addView(band, new LinearLayout.LayoutParams(-1, -2));
+        outer.addView(root, new LinearLayout.LayoutParams(-1, 0, 1));
+        outer.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             public WindowInsets onApplyWindowInsets(View v, WindowInsets ins) {
                 android.graphics.Insets cut = ins.getInsets(WindowInsets.Type.displayCutout());
-                if (v.getPaddingLeft() != cut.left || v.getPaddingRight() != cut.right) v.setPadding(cut.left, 0, cut.right, 0);
+                if (root.getPaddingLeft() != cut.left || root.getPaddingRight() != cut.right) root.setPadding(cut.left, 0, cut.right, 0);
+                band.setInsets(cut.left, cut.right);
                 return v.onApplyWindowInsets(ins);
             }
         });
-        setContentView(root);
+        home.setBottomListener(new Runnable() {
+            public void run() {
+                placeDock(false);   // 操作バーの高さが替わったら、新しい版の帯の置き場も合わせる
+            }
+        });
+        setContentView(outer);
+        drawBand();
         // 0.4b: 選んだ文字・共有の「つむぎでかける」から開かれた時は、かける頁の確かめの欄を開く（画面が出来てから）
         if (b == null) {
             final Intent first = getIntent();
@@ -489,21 +515,104 @@ public class MainActivity extends Activity {
         if (!lineRole) return;
         boolean run = Shell.running(), grant = Shell.granted(), phone = has(Manifest.permission.READ_PHONE_STATE);
         int step = Words.setupStep(run, grant, phone);
-        int n = Store.pcs(this).size();
-        state.setTextColor(step == Words.READY ? MUTED : HOT_TEXT);
-        // 用意が済んだ時の言葉は、繋ぐ先に PC と電話が並ぶので「台の PC」と言わない（Words は核＝別に直す）
-        // 0.5.9 ①: 外（許可した Wi-Fi に居ない）の時は「外の時も鳴らす」の台数
-        int away = io.github.kobaaiapps.tsumugi.core.Where.away(Away.place(this)) ? Away.filter(this, Store.pcsText(this)).dropped : 0;
-        state.setText(step != Words.READY ? Words.stateLine(step, n)
-                : n == 0 ? s(R.string.m_state_no_targets)
-                : away > 0 ? Txt.n("m_state_away", n - away)
-                : Txt.n("m_state_ready", n));
-        drawParent();
-        setupCard.setVisibility(step == Words.READY ? View.GONE : View.VISIBLE);
-        setupText.setText(Words.setupHelp(step));
-        setupBtn.setText(Words.setupButton(step));
-        enable(setupBtn, !setupRunning);
+        // 2026-12-18: 状態の 2 行は帯へ移った（drawBand）。初めの用意の札と自動起動の赤い行だけここ（line_state の中・無ければ null 除け）
+        if (setupCard != null) setupCard.setVisibility(step == Words.READY ? View.GONE : View.VISIBLE);
+        if (setupText != null) setupText.setText(Words.setupHelp(step));
+        if (setupBtn != null) {
+            setupBtn.setText(Words.setupButton(step));
+            enable(setupBtn, !setupRunning);
+        }
         drawAuto();
+        drawBand();
+    }
+
+    // ---- 状態の帯（2026-12-18・計画 3.1・7.2）
+
+    /** 帯の中身（強さ・ピル・一言・押した時の行き先）。 */
+    private static final class BandSpec {
+        final BandLook.Level level;
+        final String pill, text;
+        final Runnable go;
+
+        BandSpec(BandLook.Level level, String pill, String text, Runnable go) {
+            this.level = level;
+            this.pill = pill;
+            this.text = text == null ? "" : text;
+            this.go = go;
+        }
+    }
+
+    /** 設定を開いて、その子ページへ（g が null なら設定の一番上）。すでに設定が開いていれば子ページを入れ替える。 */
+    private Runnable goSettings(final Grp g) {
+        return new Runnable() {
+            public void run() {
+                if (!Sheet.isOpen(settings)) {
+                    prepSettings();
+                    showSettings(true);
+                }
+                if (g == null) closeGroupPage(true);
+                else if (pageMode) openGroupPage(g, true);
+                else g.open(true);
+            }
+        };
+    }
+
+    private BandSpec bandSpec() {
+        if (setupPage != null && Sheet.isOpen(setupPage)) {   // 初めの支度の最中は、未連携の赤を出さない
+            return new BandSpec(BandLook.Level.MUTED, s(R.string.m_band_setup), "", null);
+        }
+        if (lineRole) {
+            int step = Words.setupStep(Shell.running(), Shell.granted(), has(Manifest.permission.READ_PHONE_STATE));
+            int n = Store.pcs(this).size();
+            Runnable toTargets = goSettings(pcGrp);
+            if (step != Words.READY) {
+                return new BandSpec(BandLook.Level.BAD, s(step == Words.NO_SHIZUKU ? R.string.m_band_no_shizuku
+                        : step == Words.NO_GRANT ? R.string.m_band_no_grant : R.string.m_band_no_phone), s(R.string.m_band_see_card), null);
+            }
+            if (n == 0) return new BandSpec(BandLook.Level.BAD, s(R.string.m_band_no_targets), s(R.string.m_band_add_in_settings), toTargets);
+            int away = io.github.kobaaiapps.tsumugi.core.Where.away(Away.place(this)) ? Away.filter(this, Store.pcsText(this)).dropped : 0;
+            if (away > 0) return new BandSpec(BandLook.Level.WARN, s(R.string.m_band_away), Txt.n("m_band_away_n", n - away), toTargets);
+            int bad = 0;
+            for (Pc p : Store.pcs(this)) {
+                String r = reach.get(p.fp);
+                if (R_NO.equals(r) || R_FAR.equals(r)) bad++;
+            }
+            if (bad > 0) return new BandSpec(BandLook.Level.WARN, s(R.string.m_band_partial, n - bad, bad), "", toTargets);
+            return new BandSpec(BandLook.Level.CALM, Txt.n("m_band_line_ready", n), s(R.string.m_band_power, battery()), toTargets);
+        }
+        boolean on = Recv.enabled(this);
+        List<Line> ls = Recv.lines(this);
+        String st = Recv.state(this);
+        int miss = on ? recvMissing() : 0;
+        String parent = ls.isEmpty() ? "" : ls.size() == 1 ? ls.get(0).name : s(R.string.m_parent_many, ls.get(0).name, ls.size() - 1);
+        if (!on) return new BandSpec(BandLook.Level.WARN, s(R.string.m_band_off), s(R.string.m_band_off_hint), goSettings(null));
+        if (ls.isEmpty()) return new BandSpec(BandLook.Level.BAD, s(R.string.m_band_unpaired), s(R.string.m_band_add_in_settings), goSettings(recvGrp));
+        if (miss > 0) {
+            return new BandSpec(BandLook.Level.WARN, Txt.n("m_band_ready_left", miss),
+                    Build.VERSION.SDK_INT >= 31 && !Recv.batteryOk(this) ? s(R.string.m_band_battery) : "", goSettings(readyGrp));
+        }
+        if (Recv.UP.equals(st)) return new BandSpec(BandLook.Level.CALM, s(R.string.m_band_standby), s(R.string.m_band_via, parent), goSettings(recvGrp));
+        if (Recv.DIRECT.equals(st)) return new BandSpec(BandLook.Level.CALM, s(R.string.m_band_standby), s(R.string.m_band_direct, parent), goSettings(recvGrp));
+        if (Recv.WAIT.equals(st)) return new BandSpec(BandLook.Level.WARN, s(R.string.m_band_wifi_wait), "", goSettings(recvGrp));
+        return new BandSpec(BandLook.Level.BAD, s(R.string.m_band_down), s(R.string.m_band_down_hint), goSettings(recvGrp));
+    }
+
+    /**
+     * 状態の帯を今の様子に。設定と子ページの上では押せる（該当の子ページへ入れ替え）・初めの支度・QR・組み合わせ・発信の頁の上では押せない
+     * （「›」も出さない）。同じ中身なら描き直さない（読み上げが騒がしくならない）。
+     */
+    private void drawBand() {
+        if (band == null) return;
+        BandSpec b = bandSpec();
+        View top = topPage();
+        // 発信の入力（下の帯の「発信」・全面の頁のどちらも）の間も押せない
+        boolean dialTab = home != null && home.hasTabs() && Layouts.T_DIAL.equals(home.tab());
+        boolean pageLocked = (top != null && top != settings) || dialTab;
+        Runnable go = pageLocked ? null : b.go;
+        String key = b.level + "|" + b.pill + "|" + b.text + "|" + (go != null);
+        if (key.equals(bandKey)) return;
+        bandKey = key;
+        band.set(b.level, b.pill, b.text, go);
     }
 
     /** 係の点検で覚えた自動起動（Xiaomi）が切れているか。読めない機種・まだ点検していない時は false。 */
@@ -702,14 +811,42 @@ public class MainActivity extends Activity {
         return getString(R.string.app_name);
     }
 
-    /** 頭の帯: 左に「📞 アプリの名前」・右の端に ⚙。 */
+    /** アプリの印（井桁）。字でなく絵（文字の記号は端末で形が替わる）。色は朱の字の色。 */
+    private static final class HashIcon extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        HashIcon(Context c, int color) {
+            super(c);
+            p.setColor(color);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            float u = Math.min(getWidth(), getHeight()) / 24f;
+            float ox = (getWidth() - 24f * u) / 2f, oy = (getHeight() - 24f * u) / 2f;
+            p.setStrokeWidth(2.6f * u);
+            canvas.drawLine(ox + 9f * u, oy + 3f * u, ox + 9f * u, oy + 21f * u, p);
+            canvas.drawLine(ox + 15f * u, oy + 3f * u, ox + 15f * u, oy + 21f * u, p);
+            canvas.drawLine(ox + 3f * u, oy + 9f * u, ox + 21f * u, oy + 9f * u, p);
+            canvas.drawLine(ox + 3f * u, oy + 15f * u, ox + 21f * u, oy + 15f * u, p);
+        }
+    }
+
+    /** 頭の帯: 左に「井桁の印 アプリの名前」（回線の役は「（親機）」を添える）・右の端に ⚙。 */
     private View buildHead() {
         FrameLayout head = new FrameLayout(this);
-        TextView t = text("📞 " + app(), T_HEADING, FG);
-        t.setTypeface(Style.bold());
-        FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-2, -2, Gravity.START | Gravity.TOP);
-        tl.topMargin = dp(PAD);
-        tl.bottomMargin = dp(GAP_S);
+        LinearLayout t = row();
+        t.addView(new HashIcon(this, ACCENT_TEXT), new LinearLayout.LayoutParams(dp(26), dp(26)));
+        TextView tt = text(lineRole ? s(R.string.m_head_parent_title, app()) : app(), T_HEADING, FG);
+        tt.setTypeface(Style.bold());
+        tt.setSingleLine(true);
+        tt.setPadding(dp(10), 0, 0, 0);
+        t.addView(tt, new LinearLayout.LayoutParams(-2, -2));
+        FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-2, dp(TOUCH), Gravity.START | Gravity.TOP);
+        tl.topMargin = dp(6);   // ⚙ と同じ高さの段の真ん中
         head.addView(t, tl);
         Button gear = button("⚙");
         gear.setTextSize(T_HEADING + 4);
@@ -750,24 +887,107 @@ public class MainActivity extends Activity {
         return box;
     }
 
-    private View buildPcCard() {
-        LinearLayout c = card(s(R.string.m_targets), null);
-        pcBox = new LinearLayout(this);
-        pcBox.setOrientation(LinearLayout.VERTICAL);
-        c.addView(pcBox);
-        return c;
+    /** カードの上の小見出し（14 Bold・muted）。 */
+    private TextView sectionHead(String s) {
+        TextView t = text(s, T_SMALL, MUTED);
+        t.setTypeface(Style.bold());
+        t.setPadding(dp(4), dp(GAP), dp(4), dp(6));
+        return t;
     }
 
+    /** 回線の役の「接続先（N 台）」: 小見出し＋2 列のタイル（drawPcs が描く）。 */
+    private TextView pcHead;
+
+    private View buildPcCard() {
+        LinearLayout w = new LinearLayout(this);
+        w.setOrientation(LinearLayout.VERTICAL);
+        pcHead = sectionHead(s(R.string.m_targets));
+        w.addView(pcHead);
+        pcBox = new LinearLayout(this);
+        pcBox.setOrientation(LinearLayout.VERTICAL);
+        w.addView(pcBox);
+        return w;
+    }
+
+    /** 「最近の通話」: 小見出し＋カード（行は drawCalls・drawHist が入れる）。 */
     private View buildCallCard() {
-        LinearLayout c = card(s(R.string.m_calls), null);
+        LinearLayout w = new LinearLayout(this);
+        w.setOrientation(LinearLayout.VERTICAL);
+        w.addView(sectionHead(s(R.string.m_calls)));
+        LinearLayout card = SettingsKit.cardBox(this, PANEL, LINE);
         callBox = new LinearLayout(this);
         callBox.setOrientation(LinearLayout.VERTICAL);
-        c.addView(callBox);
-        return c;
+        card.addView(callBox, new LinearLayout.LayoutParams(-1, -2));
+        w.addView(card, new LinearLayout.LayoutParams(-1, -2));
+        return w;
+    }
+
+    /** 今日なら時刻だけ・それ以外は月日つき。 */
+    private String whenText(long at) {
+        boolean today = android.text.format.DateUtils.isToday(at);
+        return new SimpleDateFormat(today ? "HH:mm" : "M/d HH:mm", Locale.JAPAN).format(new Date(at));
+    }
+
+    /**
+     * 最近の通話の 1 行（2026-12-18・C 案）: 左に丸バッジ 36・1 行目＝名前と時刻・2 行目＝結果と回線（補足を 1 行に）。行の高さは 64 以上。
+     * where＝右下の字（回線の名前など・空なら出さない）。action＝右端の操作（📞 など・無ければ null）。
+     */
+    private LinearLayout recentRow(View badge, String name, String time, String result, int resultColor, String where, int whereColor, View action) {
+        LinearLayout outerRow = row();
+        outerRow.setMinimumHeight(dp(Tokens.Dims.listRowMin));
+        outerRow.setPadding(dp(14), dp(8), dp(action != null ? 8 : 14), dp(8));
+        if (badge != null) {
+            LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(dp(Tokens.Dims.badge), dp(Tokens.Dims.badge));
+            al.rightMargin = dp(12);
+            outerRow.addView(badge, al);
+        }
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout r1 = row();
+        TextView n = text(name, T_BODY, FG);
+        n.setTypeface(Style.bold());
+        n.setSingleLine(true);
+        n.setEllipsize(TextUtils.TruncateAt.END);
+        n.setTag(CUT_OK);
+        r1.addView(n, new LinearLayout.LayoutParams(0, -2, 1));
+        if (time != null && !time.isEmpty()) {
+            TextView tm = text(time, T_TINY, MUTED);
+            tm.setSingleLine(true);
+            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-2, -2);
+            tl.leftMargin = dp(8);
+            r1.addView(tm, tl);
+        }
+        col.addView(r1);
+        LinearLayout r2 = row();
+        r2.setPadding(0, dp(2), 0, 0);
+        TextView res = text(result == null ? "" : result, T_TINY, resultColor);
+        res.setMaxLines(3);   // 2 行目は結果と補足（長い回線の名前でも 3 行までは全部見せる）
+        res.setEllipsize(TextUtils.TruncateAt.END);
+        r2.addView(res, new LinearLayout.LayoutParams(0, -2, 1));
+        if (where != null && !where.isEmpty()) {
+            TextView wh = text(where, T_TINY, whereColor);
+            wh.setSingleLine(true);
+            wh.setEllipsize(TextUtils.TruncateAt.END);
+            wh.setMaxWidth(dp(110));
+            wh.setGravity(Gravity.END);
+            wh.setTag(CUT_OK);
+            LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(-2, -2);
+            wl.leftMargin = dp(8);
+            r2.addView(wh, wl);
+        }
+        col.addView(r2);
+        outerRow.addView(col, new LinearLayout.LayoutParams(0, -2, 1));
+        if (action != null) {
+            LinearLayout.LayoutParams xl = new LinearLayout.LayoutParams(dp(48), dp(48));
+            xl.leftMargin = dp(6);
+            outerRow.addView(action, xl);
+        }
+        return outerRow;
     }
 
     /** 字が …で詰まってよい欄の印（名前の欄だけ・決まった言葉は詰めない＝試験の uicheck が見る）。 */
-    static final String CUT_OK = "cut-ok";
+    static final String CUT_OK = UiCheck.CUT_OK;
     /** 行の 2 段目の字の印（色を替える時に探す）。 */
     static final String SUB = "sub";
 
@@ -895,13 +1115,14 @@ public class MainActivity extends Activity {
 
         @Override
         protected void onMeasure(int ws, int hs) {
-            int sz = Math.round(40f * d);
+            int sz = Math.round(Tokens.Dims.badge * d);   // 2026-12-18: 丸バッジは 36（絵は 40 の座標で描いて縮める）
             setMeasuredDimension(resolveSize(sz, ws), resolveSize(sz, hs));
         }
 
         @Override
         protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
+            canvas.scale(Tokens.Dims.badge / 40f, Tokens.Dims.badge / 40f);
             float cx = 17f * d, cy = 17f * d, r = 16.25f * d;
             int ac = appColor(appId, light);
             int fill = (ac & 0x00FFFFFF) | ((light ? 0x26 : 0x2D) << 24);
@@ -1052,6 +1273,11 @@ public class MainActivity extends Activity {
 
     /** 接続状態を表す角丸ピル（8dp 色ドット＋短文）。uiCheck() 対策で clickable=false・CUT_OK 非付与。 */
     private LinearLayout statusPill(String label, int color) {
+        return statusPill(label, color, false);
+    }
+
+    /** multi＝文字が長ければ 2 行に折る（半分の幅のタイルの中・英語の「Relay unreachable」など）。 */
+    private LinearLayout statusPill(String label, int color, boolean multi) {
         LinearLayout p = row();
         p.setClickable(false);
         p.setFocusable(false);
@@ -1067,7 +1293,8 @@ public class MainActivity extends Activity {
         p.addView(dot, dl);
         TextView tv = text(label, T_TINY, color);
         tv.setTypeface(Style.bold());
-        tv.setSingleLine(true);
+        if (multi) tv.setMaxLines(2);
+        else tv.setSingleLine(true);
         p.addView(tv, new LinearLayout.LayoutParams(-2, -2));
         return p;
     }
@@ -1116,8 +1343,14 @@ public class MainActivity extends Activity {
         if (inGroup) {
             histCard = histBox;
         } else {
-            histCard = card(s(R.string.m_history), null);
-            histCard.addView(histBox);
+            // 2026-12-18（C 案）: 小見出し「最近の通話」＋カード（行の最小 64・丸バッジ 36）
+            LinearLayout w = new LinearLayout(this);
+            w.setOrientation(LinearLayout.VERTICAL);
+            w.addView(sectionHead(s(R.string.m_calls)));
+            LinearLayout cardBox = SettingsKit.cardBox(this, PANEL, LINE);
+            cardBox.addView(histBox, new LinearLayout.LayoutParams(-1, -2));
+            w.addView(cardBox, new LinearLayout.LayoutParams(-1, -2));
+            histCard = w;
         }
         drawHist();
         return histCard;
@@ -1132,31 +1365,28 @@ public class MainActivity extends Activity {
         List<String> all = Recv.history(this);
         if (all.isEmpty()) {
             TextView t = text(s(R.string.m_none_yet), T_SMALL, MUTED);
-            t.setMinHeight(dp(SET_ROW_H));
+            t.setMinHeight(dp(Tokens.Dims.setRowMin));
             t.setGravity(Gravity.CENTER_VERTICAL);
+            t.setPadding(dp(14), 0, dp(14), 0);
             histBox.addView(t);
             return;
         }
-        SimpleDateFormat f = new SimpleDateFormat("M/d HH:mm", Locale.JAPAN);
         boolean redial = Recv.canRedial();
+        boolean manyLines = Recv.lines(this).size() > 1;   // 組んだ親機が 1 台だけなら、行ごとの回線の名前は毎回同じ＝出さない（2 行目が折れない）
         int n = 0;
         for (String j : all) {
             Map<String, Object> m = History.read(j);
             if (m == null) continue;
-            if (histBox.getChildCount() > 0) histBox.addView(listDivider(52));
+            if (histBox.getChildCount() > 0) histBox.addView(listDivider(62));
             String k = Json.str(m, "k"), who = Json.str(m, "who"), ln = Json.str(m, "line");
             String appId = VoipApps.idFromCall(Json.str(m, "app"), who);
             boolean missed = k.equals(History.MISSED);
             boolean bad = missed || k.equals(History.REJECTED) || k.equals(History.REJ_OTHER);
             boolean out = k.equals(History.OUT);
             View badge = appBadge(appId, out, bad);
-            // 2026-11-28（案 1 の行の形）: 1 段目は名前だけ・2 段目に「どうなった・いつ・回線」（英語の長い様子で名前が押し出されない）
-            List<String> bits = new ArrayList<>();
-            bits.add(Words.historyRight(k, Json.num(m, "s", 0)));
-            bits.add(f.format(new Date(Json.num(m, "at", 0))));
-            if (!ln.isEmpty()) bits.add(ln);
-            String sub = TextUtils.join(s(R.string.m_sep), bits);
-            String right = "";
+            // 2026-12-18（C 案）: 1 行目＝名前と時刻・2 行目＝結果（どうなった・長さ・録音）と回線の名前
+            String result = Words.historyRight(k, Json.num(m, "s", 0));
+            String when = whenText(Json.num(m, "at", 0));
             // 一番上の着信の線がまだ残っていれば、押すと［折り返す］のある画面（回線が番号を覚えているのは終わりから 2 分）
             boolean tap = n == 0 && redial && !out;
             final View.OnClickListener ring = new View.OnClickListener() {
@@ -1176,12 +1406,9 @@ public class MainActivity extends Activity {
                 call.setOnClickListener(ring);
             }
             String name = who.isEmpty() ? s(R.string.m_incoming) : Words.whoShow(who);
-            LinearLayout row = fixedName(line(name, sub, tap && call == null ? s(R.string.m_call_back_row) : right,
-                    bad || tap ? HOT_TEXT : MUTED, badge, null, call), fixedWho(who));
-            if (bad) {   // 不在・拒否は 2 段目も赤系で即判別
-                TextView st = row.findViewWithTag(SUB);
-                if (st != null) st.setTextColor(HOT_TEXT);
-            }
+            boolean backRow = tap && call == null;
+            LinearLayout row = fixedName(recentRow(badge, name, when, result, bad || tap ? HOT_TEXT : MUTED,
+                    backRow ? s(R.string.m_call_back_row) : manyLines ? ln : "", backRow ? HOT_TEXT : MUTED, call), fixedWho(who));
             if (tap) {
                 row.setBackground(Press.bg(0, 0, PRESSED, 0, dp(RADIUS), 0));
                 row.setOnClickListener(ring);
@@ -1192,23 +1419,63 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** 繋ぐ先の 1 台分のタイル（2 列・端末名＋色の点つきのピル）。 */
+    private View pcTile(String name, String reachLabel, int color) {
+        LinearLayout t = new LinearLayout(this);
+        t.setOrientation(LinearLayout.VERTICAL);
+        t.setMinimumHeight(dp(72));
+        t.setPadding(dp(12), dp(10), dp(12), dp(10));
+        t.setBackground(SettingsKit.roundRect(this, PANEL, LINE, Math.min(RADIUS, 14), 1f));
+        TextView n = text(name, T_SMALL, FG);
+        n.setTypeface(Style.bold());
+        n.setSingleLine(true);
+        n.setEllipsize(TextUtils.TruncateAt.END);
+        n.setTag(CUT_OK);
+        t.addView(n, new LinearLayout.LayoutParams(-1, -2));
+        if (!reachLabel.isEmpty()) {
+            LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(-1, -2);
+            pl.topMargin = dp(8);
+            t.addView(statusPill(reachLabel, color, true), pl);
+        }
+        return t;
+    }
+
     private void drawPcs() {
         drawLinks();   // 監査 1 巡目: 繋ぐ先が 0 件になった時も「つなぐ先」を描き直す（下の早い戻りの前に）
+        drawBand();
         if (pcBox == null) return;
         pcBox.removeAllViews();
         List<Pc> pcs = Store.pcs(this);
+        if (pcHead != null) pcHead.setText(pcs.isEmpty() ? s(R.string.m_targets) : Txt.n("m_targets_n", pcs.size()));
         if (pcs.isEmpty()) {
+            LinearLayout box = SettingsKit.cardBox(this, PANEL, LINE);
             TextView t = text(s(R.string.m_targets_none), T_SMALL, MUTED);
             t.setLineSpacing(0, LEADING);
-            pcBox.addView(t);
+            t.setPadding(dp(14), dp(10), dp(14), dp(10));
+            box.addView(t);
+            pcBox.addView(box, new LinearLayout.LayoutParams(-1, -2));
             return;
         }
-        for (Pc p : pcs) {
-            if (pcBox.getChildCount() > 0) pcBox.addView(listDivider(0));
-            String r = reach.get(p.fp);
-            String rt = reachText(r);
-            int rc = reachColor(r);
-            pcBox.addView(line(p.name, pcKind(p), "", rc, null, rt.isEmpty() ? null : statusPill(rt, rc), null));
+        for (int i = 0; i < pcs.size(); i += 2) {
+            LinearLayout r = new LinearLayout(this);
+            r.setOrientation(LinearLayout.HORIZONTAL);
+            for (int c = 0; c < 2; c++) {
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1);
+                if (c == 0) lp.rightMargin = dp(5);
+                else lp.leftMargin = dp(5);
+                if (i + c < pcs.size()) {
+                    Pc p = pcs.get(i + c);
+                    String rr = reach.get(p.fp);
+                    String rt = reachText(rr);
+                    if (rt.isEmpty()) rt = s(R.string.m_reach_checking);
+                    r.addView(pcTile(p.name, rt, rt.equals(s(R.string.m_reach_checking)) ? MUTED : reachColor(rr)), lp);
+                } else {
+                    r.addView(new View(this), lp);
+                }
+            }
+            LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, -2);
+            if (i > 0) rl.topMargin = dp(10);
+            pcBox.addView(r, rl);
         }
     }
 
@@ -1236,47 +1503,49 @@ public class MainActivity extends Activity {
         callBox.removeAllViews();
         List<String> calls = Store.calls(this);
         if (calls.isEmpty()) {
-            callBox.addView(text(s(R.string.m_none_yet), T_SMALL, MUTED));
+            TextView t = text(s(R.string.m_none_yet), T_SMALL, MUTED);
+            t.setMinHeight(dp(Tokens.Dims.setRowMin));
+            t.setGravity(Gravity.CENTER_VERTICAL);
+            t.setPadding(dp(14), 0, dp(14), 0);
+            callBox.addView(t);
             return;
         }
-        SimpleDateFormat f = new SimpleDateFormat("M/d HH:mm", Locale.JAPAN);
         int n = 0;
+        String sep = s(R.string.m_sep);
         for (String j : calls) {
             if (n++ >= 10) break;
             try {
                 Map<String, Object> m = Json.read(j);
                 String name = Json.str(m, "name");
                 String why = Json.str(m, "why");
+                String when = whenText(Json.num(m, "at", 0));
                 if (Boolean.TRUE.equals(m.get("out"))) {
-                    // 受け手からかけた折り返し（0.4）: 上の段＝相手（名前か下4桁）・右＝どうなった／下の段＝いつ・「○○ から発信」・長さ・録音
+                    // 受け手からかけた折り返し（0.4）: 1 行目＝相手と時刻／2 行目＝どうなった・長さ・録音と「○○ から発信」
                     long sec = Json.num(m, "sec", 0);
                     String file = Json.str(m, "file");
                     List<String> parts = new ArrayList<>();
-                    parts.add(f.format(new Date(Json.num(m, "at", 0))));
-                    parts.add(Words.outLine(Json.str(m, "pc")));
+                    parts.add(Words.outRight(why));
                     if (sec > 0) parts.add(Words.dur(sec));
                     if (!file.isEmpty()) parts.add(Json.num(m, "peak", -1) == 0 ? s(R.string.m_rec_silent) : s(R.string.m_rec_ok));
-                    String sub = TextUtils.join(s(R.string.m_sep), parts);
                     boolean badRec = why.equals("end") && sec > 0 && (file.isEmpty() || Json.num(m, "peak", -1) == 0) && !Words.recSkipped(Json.str(m, "guard"));
                     boolean failOut = !"end".equals(why);
                     String appId = VoipApps.idFromCall(Json.str(m, "app"), name);
-                    if (callBox.getChildCount() > 0) callBox.addView(listDivider(52));
-                    callBox.addView(fixedName(line(name.isEmpty() ? s(R.string.m_peer) : Words.whoShow(name), sub, Words.outRight(why),
-                            badRec || failOut ? HOT_TEXT : MUTED, appBadge(appId, true, failOut), null, null),
+                    if (callBox.getChildCount() > 0) callBox.addView(listDivider(62));
+                    callBox.addView(fixedName(recentRow(appBadge(appId, true, failOut), name.isEmpty() ? s(R.string.m_peer) : Words.whoShow(name), when,
+                            TextUtils.join(sep, parts), badRec || failOut ? HOT_TEXT : MUTED, Words.outLine(Json.str(m, "pc")), MUTED, null),
                             fixedWho(name)));
                     continue;
                 }
                 if (why.equals("f7")) {
                     // 0.5.8: 回線の電話で話した通話（回線の電話で出た・かけた SIM と LINE）＝つむぎが録ったか・録音アプリに任せたか・録音の出来
                     String v = Json.str(m, "v"), app = Json.str(m, "app"), dir = Json.str(m, "dir");
-                    String sub = s(R.string.m_when_line, f.format(new Date(Json.num(m, "at", 0))),
-                            Words.f7Sub(app, dir, Json.num(m, "sec", 0), v, Json.str(m, "left")));
+                    String sub = Words.f7Sub(app, dir, Json.num(m, "sec", 0), v, Json.str(m, "left"));
                     boolean isOut = "out".equals(dir);
                     String appId = VoipApps.idFromCall(app, name);
-                    if (callBox.getChildCount() > 0) callBox.addView(listDivider(52));
-                    callBox.addView(fixedName(line(name.isEmpty() ? ("line".equals(app) ? "LINE" : s(R.string.m_call_generic)) : Words.whoShow(name), sub,
-                            s(R.string.m_talked_on_base), io.github.kobaaiapps.tsumugi.core.LineRec.bad(v) ? HOT_TEXT : MUTED,
-                            appBadge(appId, isOut, false), null, null), fixedWho(name)));
+                    if (callBox.getChildCount() > 0) callBox.addView(listDivider(62));
+                    callBox.addView(fixedName(recentRow(appBadge(appId, isOut, false),
+                            name.isEmpty() ? ("line".equals(app) ? "LINE" : s(R.string.m_call_generic)) : Words.whoShow(name), when,
+                            sub, io.github.kobaaiapps.tsumugi.core.LineRec.bad(v) ? HOT_TEXT : MUTED, s(R.string.m_talked_on_base), MUTED, null), fixedWho(name)));
                     continue;
                 }
                 boolean ours = Boolean.TRUE.equals(m.get("ours"));
@@ -1285,15 +1554,13 @@ public class MainActivity extends Activity {
                 boolean badBadge = "missed".equals(why) || "rejected".equals(why) || "gone".equals(why)
                         || "answer-failed".equals(why) || "nopc".equals(why);
                 String appId = VoipApps.idFromCall(Json.str(m, "app"), name);
-                // 上の段＝誰から・どうなった／下の段＝いつ・どの PC で何秒・録音
+                // 2 行目＝どうなった・どの PC で何秒・録音（補足も同じ 1 つの字に）
                 String sub = Words.callSub(why, Json.str(m, "pc"), Json.num(m, "sec", 0), Json.str(m, "file"), Json.str(m, "guard"), ours, peak,
                         Boolean.TRUE.equals(m.get("f7")));
-                String when = f.format(new Date(Json.num(m, "at", 0)));
-                if (callBox.getChildCount() > 0) callBox.addView(listDivider(52));
-                callBox.addView(fixedName(line(name.isEmpty() ? s(R.string.m_incoming) : Words.whoShow(name),
-                        sub == null ? when : s(R.string.m_when_line, when, sub),
-                        Words.callRight(why), bad || badBadge ? HOT_TEXT : MUTED,
-                        appBadge(appId, false, badBadge), null, null), fixedWho(name)));
+                String result = sub == null ? Words.callRight(why) : TextUtils.join(sep, new String[]{Words.callRight(why), sub});
+                if (callBox.getChildCount() > 0) callBox.addView(listDivider(62));
+                callBox.addView(fixedName(recentRow(appBadge(appId, false, badBadge), name.isEmpty() ? s(R.string.m_incoming) : Words.whoShow(name), when,
+                        result, bad || badBadge ? HOT_TEXT : MUTED, "", MUTED, null), fixedWho(name)));
             } catch (IllegalArgumentException ignored) {
             }
         }
@@ -1525,9 +1792,9 @@ public class MainActivity extends Activity {
     private final Home.Parts parts = new Home.Parts() {
         public View make(Layouts.Item it, boolean inGroup) {
             switch (it.part) {
-                case Layouts.P_PARENT: return buildParent();
-                case Layouts.P_RECV_SWITCH: return buildRecvSwitch(inGroup);
-                case Layouts.P_LINK_STATE: return buildLinkState(inGroup);
+                case Layouts.P_PARENT: return hidden();   // 2026-12-18: 中身は状態の帯へ移った（並びの決まりのため見えない置き場だけ残す）
+                case Layouts.P_RECV_SWITCH: return lineRole && layout.bottom.contains(it) ? null : buildRecvSwitch(it, inGroup);   // 親機は下の操作バーを出さない（⚙ ›「この端末で受信」）
+                case Layouts.P_LINK_STATE: return hidden();   // 同じく帯へ
                 case Layouts.P_HISTORY: return buildHist(it, inGroup);
                 case Layouts.P_DIAL_ROW: return buildDialRow(inGroup);
                 case Layouts.P_FAB: return buildFab();
@@ -1547,6 +1814,7 @@ public class MainActivity extends Activity {
         public void tabShown(String tab) {
             if (Layouts.T_DIAL.equals(tab)) prepDial(null, null);
             else hideKeyboard();
+            drawBand();
         }
 
         public boolean tabAllowed(String tab) {
@@ -1556,87 +1824,21 @@ public class MainActivity extends Activity {
         }
     };
 
-    /** 回線の様子（回線役だけ）: 上の2行・自動起動の赤い1行・初めの用意の札。 */
+    /** 見えない置き場（親機の札・つながりの様子の行は状態の帯に移った）。 */
+    private View hidden() {
+        View v = new View(this);
+        v.setVisibility(View.GONE);
+        return v;
+    }
+
+    /** 回線の様子（回線役だけ）: 自動起動の赤い1行・初めの用意の札（2 行の様子は状態の帯へ移った）。用意が済んでいない時だけ見える。 */
     private View buildLineState() {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        // 用意の様子。場所は2行ぶん取っておく（字が替わっても下のカードは動かない）
-        state = text("", T_SMALL, MUTED);
-        state.setLines(2);
-        state.setEllipsize(TextUtils.TruncateAt.END);
-        state.setPadding(0, dp(6), 0, 0);
-        box.addView(state);
         autoWarn = autoLink();
         box.addView(autoWarn, new LinearLayout.LayoutParams(-1, -2));
         box.addView(buildSetupCard());
         return box;
-    }
-
-    /** 親機の札（案 5）: 受け手は組んだ回線の電話の名前と、この電話で受けているかの点。回線役の電話は「この電話（親機）」と自分の電池・電波。 */
-    private View buildParent() {
-        LinearLayout c = new LinearLayout(this);
-        c.setOrientation(LinearLayout.HORIZONTAL);
-        c.setGravity(Gravity.CENTER_VERTICAL);
-        c.setPadding(dp(PAD - 4), dp(12), dp(PAD - 4), dp(12));
-        c.setBackground(round(PANEL, LINE));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-        lp.topMargin = dp(4);
-        c.setLayoutParams(lp);
-        TextView ph = text("📱", T_HEADING, FG);
-        ph.setGravity(Gravity.CENTER);
-        ph.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        c.addView(ph, new LinearLayout.LayoutParams(dp(40), dp(40)));
-        LinearLayout tx = new LinearLayout(this);
-        tx.setOrientation(LinearLayout.VERTICAL);
-        tx.setPadding(dp(12), 0, 0, 0);
-        parentName = text("", T_BODY, FG);
-        parentName.setTypeface(Style.bold());
-        parentName.setSingleLine(true);
-        parentName.setEllipsize(TextUtils.TruncateAt.END);
-        parentName.setTag(CUT_OK);
-        tx.addView(parentName);
-        LinearLayout sr = row();
-        parentDot = new View(this);
-        LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(dp(10), dp(10));
-        dl.rightMargin = dp(6);
-        sr.addView(parentDot, dl);
-        parentSub = text("", T_SMALL, MUTED);
-        parentSub.setSingleLine(true);
-        parentSub.setEllipsize(TextUtils.TruncateAt.END);
-        sr.addView(parentSub, new LinearLayout.LayoutParams(0, -2, 1));
-        tx.addView(sr);
-        c.addView(tx, new LinearLayout.LayoutParams(0, -2, 1));
-        drawParent();
-        return c;
-    }
-
-    private void drawParent() {
-        if (parentName == null) return;
-        int dot;
-        String name, sub;
-        if (lineRole) {
-            // 回線役の電話＝この電話が親機（電池・電波は自分の値・台数は上の2行にあるので繰り返さない）
-            name = s(R.string.m_parent_self);
-            sub = s(R.string.m_parent_power, battery(), signal());
-            boolean ready = Words.setupStep(Shell.running(), Shell.granted(), has(Manifest.permission.READ_PHONE_STATE)) == Words.READY;
-            dot = ready ? GOOD_TEXT : HOT_TEXT;
-        } else {
-            List<Line> ls = Recv.lines(this);
-            name = ls.isEmpty() ? s(R.string.m_parent_none) : ls.size() == 1 ? ls.get(0).name : s(R.string.m_parent_many, ls.get(0).name, ls.size() - 1);
-            boolean on = Recv.enabled(this);
-            String st = Recv.state(this);
-            boolean up = Recv.UP.equals(st) || Recv.DIRECT.equals(st);
-            int miss = on ? recvMissing() : 0;
-            // 監査 1 巡目（札の繰り返しは要らない）: 2 段目は「受ける: 入／切」だけ。つながり・用意の訳は下の「つながりの様子」に任せ、点の色で見せる
-            sub = on ? s(R.string.m_parent_on) : s(R.string.m_parent_off);
-            dot = !on ? MUTED : miss > 0 || ls.isEmpty() ? HOT_TEXT : up ? GOOD_TEXT : MUTED;
-        }
-        parentName.setText(name);
-        parentSub.setText(sub);
-        GradientDrawable g = new GradientDrawable();
-        g.setShape(GradientDrawable.OVAL);
-        g.setColor(dot);
-        parentDot.setBackground(g);
     }
 
     /** この電話の電池（%・読めなければ —）。 */
@@ -1647,60 +1849,97 @@ public class MainActivity extends Activity {
         return lv < 0 || sc <= 0 ? "—" : (lv * 100 / sc) + "%";
     }
 
-    /** この電話の電波の強さ（強い・普通・弱い・無し・読めなければ —）。 */
-    private String signal() {
-        try {
-            android.telephony.TelephonyManager tm = getSystemService(android.telephony.TelephonyManager.class);
-            android.telephony.SignalStrength ss = tm == null ? null : tm.getSignalStrength();
-            if (ss == null) return "—";
-            int lv = ss.getLevel();
-            return s(lv >= 3 ? R.string.m_signal_strong : lv == 2 ? R.string.m_signal_good : lv == 1 ? R.string.m_signal_weak : R.string.m_signal_none);
-        } catch (RuntimeException e) {
-            return "—";
-        }
-    }
-
-    /** 受けるの切り替え（今の「この端末で取る」の行）。ピル型スイッチ＋行全体タップ（50dp 以上）。 */
-    private View buildRecvSwitch(boolean inGroup) {
+    /**
+     * 受けるの切り替え（今の「この端末で取る」の行）。まとまりの中は今の行（ピル型スイッチ＋行全体タップ）。
+     * まとまりの外は「操作バー」（2026-12-18・C 案）: この端末で受信［スイッチ］（行全体タップ）＋ 表の dial が true なら［発信］。
+     * 下の物（bottom）の時は上に線を引いた平らなバー・それ以外（並び 3）は角丸のカード。
+     */
+    private View buildRecvSwitch(Layouts.Item it, boolean inGroup) {
         recvToggle = switchView(Recv.enabled(this));
-        LinearLayout r = switchRow(s(R.string.m_recv_switch), recvToggle, inGroup ? 0 : 16, new Runnable() {
+        Runnable toggle = new Runnable() {
             public void run() {
                 setRecv(!Recv.enabled(MainActivity.this));
             }
+        };
+        if (inGroup) return switchRow(s(R.string.m_recv_switch), recvToggle, 0, toggle);
+        boolean bottom = layout.bottom.contains(it);
+        LinearLayout bar = row();
+        bar.setMinimumHeight(dp(Tokens.Dims.primary));
+        bar.setPadding(dp(16), dp(6), dp(it.flag("dial") ? 12 : 16), dp(6));
+        LinearLayout left = row();
+        left.setMinimumHeight(dp(Tokens.Dims.quiet));
+        left.setBackground(SettingsKit.pressable(this, 0x00000000, 0x00000000, PRESSED, ACCENT, Math.min(RADIUS, 12), 0f));
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        TextView title = text(s(R.string.m_recv_switch), T_BODY, FG);
+        title.setTypeface(Style.bold());
+        title.setSingleLine(true);
+        title.setEllipsize(TextUtils.TruncateAt.END);
+        title.setTag(CUT_OK);
+        col.addView(title);
+        barSub = text("", T_TINY, MUTED);
+        barSub.setMaxLines(2);
+        col.addView(barSub);
+        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, -2, 1);
+        cl.rightMargin = dp(12);
+        left.addView(col, cl);
+        left.addView(recvToggle, new LinearLayout.LayoutParams(-2, -2));
+        left.setPadding(dp(4), dp(4), dp(4), dp(4));
+        left.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                setRecv(!Recv.enabled(MainActivity.this));
+            }
         });
-        if (inGroup) return r;
+        Press.on(left);
+        bar.addView(left, new LinearLayout.LayoutParams(0, -2, 1));
+        if (it.flag("dial")) {
+            barDial = button(s(R.string.m_dial));
+            barDial.setTextSize(T_SMALL);
+            barDial.setTypeface(Style.bold());
+            barDial.setTextColor(ON_ACCENT);
+            barDial.setMinHeight(dp(Tokens.Dims.quiet));
+            barDial.setMinimumHeight(dp(Tokens.Dims.quiet));
+            barDial.setMinWidth(dp(72));
+            barDial.setMinimumWidth(dp(72));
+            barDial.setBackground(pressBg(ACCENT, ACCENT));
+            barDial.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    openDial(null, null);
+                }
+            });
+            LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-2, dp(Tokens.Dims.quiet));
+            dl.leftMargin = dp(8);
+            bar.addView(barDial, dl);
+        }
+        barBox = bar;
+        drawRecvBar();
+        if (bottom) {
+            LinearLayout w = new LinearLayout(this);
+            w.setOrientation(LinearLayout.VERTICAL);
+            View line = new View(this);
+            line.setBackgroundColor(LINE);
+            w.addView(line, new LinearLayout.LayoutParams(-1, Math.max(1, dp(1))));
+            w.addView(bar, new LinearLayout.LayoutParams(-1, -2));
+            barBox = w;
+            return w;
+        }
         LinearLayout box = SettingsKit.cardBox(this, PANEL, LINE);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.topMargin = dp(GAP_S);
         box.setLayoutParams(lp);
-        box.addView(r, new LinearLayout.LayoutParams(-1, -2));
+        box.addView(bar, new LinearLayout.LayoutParams(-1, -2));
+        barBox = box;
         return box;
     }
 
-    /**
-     * つながりの様子: 1 行（2 行ぶんの場所を取っておく）。用意が残っている・まだ組んでいない時は、同じ行の字を赤い「用意が N つ残っています ›」に
-     * 入れ替える（押すと ⚙ の受け手の頁）＝字の出入りで下の物が動かない（画面の決まり）。
-     */
-    private View buildLinkState(boolean inGroup) {
-        linkState = text("", T_SMALL, MUTED);
-        linkState.setLines(2);
-        linkState.setEllipsize(TextUtils.TruncateAt.END);
-        linkState.setLineSpacing(0, LEADING);
-        linkState.setGravity(Gravity.CENTER_VERTICAL);
-        linkState.setMinHeight(dp(SET_ROW_H));
-        linkState.setBackground(Press.bg(0, 0, PRESSED, 0, dp(RADIUS), 0));
-        linkState.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                openRecvSettings();
-            }
-        });
-        Press.on(linkState);
-        if (inGroup) return linkState;
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(4), dp(4), dp(4), 0);
-        box.addView(linkState, new LinearLayout.LayoutParams(-1, -2));
-        return box;
+    /** 操作バーの字とスイッチ・［発信］を今の様子に。 */
+    private void drawRecvBar() {
+        boolean on = Recv.enabled(this);
+        if (barSub != null) barSub.setText(on ? s(R.string.m_bar_on) : s(R.string.m_bar_off));
+        if (barDial != null) {
+            barDial.setVisibility(on ? View.VISIBLE : View.GONE);
+            barDial.setAlpha(dialLines().isEmpty() ? 0.45f : 1f);
+        }
     }
 
     /** かける ›（今の行・かける頁を右から）。受けるが切の電話では出さない・かけられない時は薄く（押すと訳）。 */
@@ -1801,14 +2040,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** つながりの字（受け手）。 */
-    private String recvStateText(String st) {
-        if (Recv.UP.equals(st)) return s(R.string.m_recv_up);
-        if (Recv.DIRECT.equals(st)) return s(R.string.m_recv_direct);
-        if (Recv.WAIT.equals(st)) return s(R.string.m_recv_wait);
-        return s(R.string.m_recv_down);
-    }
-
     /** 「用意」の足りない物の数（Android が答えを読める物だけ）。 */
     private int recvMissing() {
         int n = 0;
@@ -1818,9 +2049,10 @@ public class MainActivity extends Activity {
 
     private void drawRecv() {
         drawHist();   // 入り切り・着信の終わり（Recv.changed）で一緒に描き直す
-        drawParent();
         boolean on = Recv.enabled(this);
         if (recvToggle != null) recvToggle.setChecked(on);
+        drawRecvBar();
+        drawBand();
         // かける入口（受けるが切の電話では出さない・かけられない時は薄く＝押すと訳・PLAN の 1）
         boolean can = !dialLines().isEmpty();
         if (dialRow != null) {
@@ -1834,23 +2066,6 @@ public class MainActivity extends Activity {
             if (home.hasTabs() && Layouts.T_DIAL.equals(home.tab()) && (!on || !can)) home.showTab(Layouts.T_HISTORY);
         }
         Recv.syncDialEntry(this);   // 選んだ文字・共有の「つむぎでかける」は、かけられる回線がある時だけ出す
-        if (linkState == null) return;
-        if (!on) {
-            linkState.setText(s(R.string.m_recv_off_hint));
-            linkState.setTextColor(MUTED);
-            return;
-        }
-        String st = Recv.state(this);
-        int n = recvMissing();
-        boolean none = Recv.lines(this).isEmpty();
-        if (n > 0 || none) {   // 同じ行の字を赤い1行に入れ替える（出入りで下が動かない）
-            linkState.setText(n > 0 && Build.VERSION.SDK_INT >= 31 && !Recv.batteryOk(this) ? Txt.n("m_ready_battery", n)
-                    : n > 0 ? Txt.n("m_ready_left", n) : s(R.string.m_ready_no_line));
-            linkState.setTextColor(HOT_TEXT);
-        } else {
-            linkState.setText(recvStateText(st));
-            linkState.setTextColor(Recv.UP.equals(st) || Recv.DIRECT.equals(st) ? GOOD_TEXT : MUTED);
-        }
     }
 
     /** 入り切り。初めて入にした時は、マイクと知らせの許しをその場で求める。 */
@@ -1880,15 +2095,6 @@ public class MainActivity extends Activity {
         } catch (ActivityNotFoundException | SecurityException e) {
             note(s(R.string.m_battery_cant_open, app()));
         }
-    }
-
-    /** 札の「用意が N つ残っています」→ ⚙ の受け手のまとまりへ。 */
-    private void openRecvSettings() {
-        prepSettings();
-        showSettings(true);
-        if (recvGrp == null) return;
-        if (pageMode) openGroupPage(recvGrp, false);
-        else recvGrp.open(true);
     }
 
     // ---- QR を出す頁（回線の電話に足す・全面の頁・右から・左上 ✕）
@@ -2550,8 +2756,11 @@ public class MainActivity extends Activity {
         boolean[] made = {lineRole, lineRole, true, true, UPDATES, true};
         int count = 0;
         for (boolean m : made) if (m) count++;
-        pageMode = count >= 5;
-        LinearLayout callCard = pageMode ? addSectionCard(s(R.string.m_set_sec_call), true) : null;
+        // 2026-12-18（計画 3.4）: 受信端末の設定は親機と同じ「目次＋子ページ」の形（この端末で受信のスイッチは目次の一番上の行・
+        // 表示名・受信の準備・接続先の親機は子ページ）＝まとまりが 3 つ増える
+        if (!lineRole) count += 2;
+        pageMode = lineRole ? count >= 5 : true;
+        LinearLayout callCard = pageMode ? addSectionCard(s(lineRole ? R.string.m_set_sec_call : R.string.m_set_sec_recv), true) : null;
         LinearLayout appCard = pageMode ? addSectionCard(s(R.string.m_set_sec_app), false) : null;
         if (made[0]) {
             pcGrp = group(f, callCard, s(R.string.m_targets), KEY_OPEN_PC);
@@ -2570,8 +2779,23 @@ public class MainActivity extends Activity {
             tryGrp = group(f, callCard, s(R.string.m_grp_try), KEY_OPEN_TRY);
             buildTry(tryGrp.body);
         }
-        recvGrp = group(f, callCard, s(R.string.m_grp_recv), KEY_OPEN_RECV);
-        buildSetRecv(recvGrp.body);
+        if (lineRole) {
+            recvGrp = group(f, callCard, s(R.string.m_grp_recv), KEY_OPEN_RECV);
+            buildSetRecv(recvGrp.body);
+        } else {
+            setRecvToggle = switchView(Recv.enabled(this));
+            callCard.addView(switchRow(s(R.string.m_set_recv_row), s(R.string.m_set_recv_sub), setRecvToggle, 16, new Runnable() {
+                public void run() {
+                    setRecv(!Recv.enabled(MainActivity.this));
+                }
+            }), new LinearLayout.LayoutParams(-1, -2));
+            nameGrp = group(f, callCard, s(R.string.m_grp_name), KEY_OPEN_NAME);
+            buildSetRecvName(nameGrp.body);
+            readyGrp = group(f, callCard, s(R.string.m_grp_ready), KEY_OPEN_READY);
+            buildSetRecvReady(readyGrp.body);
+            recvGrp = group(f, callCard, s(R.string.m_grp_parent), KEY_OPEN_RECV);
+            buildSetRecvLines(recvGrp.body);
+        }
         lookGrp = group(f, appCard, s(R.string.m_grp_look), KEY_OPEN_LOOK);
         buildLook(lookGrp.body);
         if (made[4]) {
@@ -3017,6 +3241,11 @@ public class MainActivity extends Activity {
                 return "band=on";
             case "uicheck":
                 return a == null ? "nolive" : a.uiCheck();
+            case "status":   // 2026-12-18: 今の状態の帯の中身（強さ・読み上げの名前・押せるか）を JSON で
+                if (a == null) return "nolive";
+                CharSequence desc = a.band.getContentDescription();
+                return Json.write(Json.obj("shown", a.band.isShown(), "level", a.band.level().name(), "click", a.band.isClickable(),
+                        "desc", desc == null ? "" : desc.toString()));
             default:
                 return "bad:cmd";
         }
@@ -3052,155 +3281,38 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * 画面の木を歩いて、字のはみ出し（切れ・…で詰めた＝名前の欄の印 CUT_OK だけ許す）・重なり（見えている字・釦の四角）・押せない釦（36dp より小さい・
-     * 一番下まで送っても右下の丸や新しい版の帯の下）・画面外（横にはみ出す・送れない所で縦にはみ出す）を数える。JSON の 1 行で返す。
+     * 画面の形の見張り（判定は UiCheck＝着信の画面と共通・2026-12-18）。状態の帯も歩く。上に重なる物＝右下の丸・常駐の操作バー・新しい版の帯。
+     * JSON の 1 行で返す（役・並び・見た目・言語・件数・見つけた物）。
      */
     private String uiCheck() {
         View top = topPage();
         View layer = top != null ? top : home.root;
         if (layer == settings && openGrp != null && openGrp.page != null && Sheet.isOpen(openGrp.page)) layer = openGrp.page;   // ⚙ の中の頁（一覧の上に重なる）
-        // 上に重なる物＝右下の丸・新しい版の帯（右からの頁が開いている時は帯だけ）
+        // 上に重なる物＝右下の丸・常駐の操作バー・新しい版の帯（右からの頁が開いている時は帯だけ）
         List<View> over = new ArrayList<>();
         if (layer == home.root && fab != null && fab.isShown()) over.add(fab);
+        if (layer == home.root && barBox != null && barBox.isShown()) over.add(barBox);
         if (updateBand != null && updateBand.isShown()) over.add(updateBand);
-        List<View> leaves = new ArrayList<>();
-        walk(layer, leaves);
-        int sw = root.getWidth(), shh = root.getHeight();
-        float d = getResources().getDisplayMetrics().density;
-        List<String> bad = new ArrayList<>();
-        android.graphics.Rect q = new android.graphics.Rect();
-        // 監査 1 巡目: 送れる所（ScrollView）の中は、画面に映っていない行も中身の中の位置で見る（一番上と一番下の間の行を見落とさない）。
-        // 重なり・横のはみ出しは同じ入れ物（同じ ScrollView か、送れない所）の中だけで比べる
-        List<android.graphics.Rect> rects = new ArrayList<>();
-        List<View> boxes = new ArrayList<>();
-        for (View v : leaves) {
-            ScrollView sv = scrollOf(v);
-            android.graphics.Rect vr = new android.graphics.Rect(0, 0, v.getWidth(), v.getHeight());
-            if (sv != null) {
-                v.getDrawingRect(vr);   // 自分の送り（1 行で右寄せの字は横に送られている）を含めた見えている四角から＝offset が自分の送りを引くので（誤報の直し）
-                sv.offsetDescendantRectToMyCoords(v, vr);
-            } else {
-                int[] at = new int[2], ra = new int[2];
-                v.getLocationOnScreen(at);
-                root.getLocationOnScreen(ra);
-                vr.offset(at[0] - ra[0], at[1] - ra[1]);
+        List<View> layers = new ArrayList<>();
+        layers.add(band);
+        layers.add(layer);
+        List<String> bad = UiCheck.run(outer, layers, over, new UiCheck.Rules() {
+            public boolean skip(View v) {
+                return v == fab || v == updateBand;   // 上に重なる物は別に見る（操作バーは下の物の中＝そのまま歩く）
             }
-            rects.add(vr);
-            boxes.add(sv);
-        }
-        for (int i = 0; i < leaves.size(); i++) {
-            View v = leaves.get(i);
-            android.graphics.Rect vr = rects.get(i);
-            ScrollView box = (ScrollView) boxes.get(i);
-            String name = label(v);
-            // 押し出されて幅が無い字（隣の字が長くて名前が消える・2026-11-28 の写しで見つけた）: 字 3 つ（短い字は全部）の幅より狭い
-            if (v instanceof TextView && ((TextView) v).getText().length() > 0) {
-                TextView t = (TextView) v;
-                String s3 = t.getText().toString();
-                s3 = s3.substring(0, Math.min(3, s3.length()));
-                if (v.getWidth() + 1 < t.getPaint().measureText(s3) * 0.9f) bad.add("squeezed:" + name);
+
+            public boolean cutOk(View v) {
+                return UiCheck.isInside(v, band);   // 帯の一言は末尾を省略して出す決まり（StatusBand）
             }
-            if (vr.isEmpty()) continue;
-            // 字のはみ出し
-            if (v instanceof TextView) {
-                TextView t = (TextView) v;
-                android.text.Layout l = t.getLayout();
-                if (l != null && t.getText().length() > 0) {
-                    String cut = null;   // e＝…で詰めた・n＝行の数を越えた・w＝横にはみ出す・h＝縦に入り切らない
-                    for (int k = 0; k < l.getLineCount(); k++) if (l.getEllipsisCount(k) > 0) cut = "e";
-                    if (cut == null && t.getMaxLines() > 0 && l.getLineCount() > t.getMaxLines()) cut = "n";
-                    int room = t.getWidth() - t.getTotalPaddingLeft() - t.getTotalPaddingRight();
-                    for (int k = 0; k < l.getLineCount() && cut == null; k++) if (l.getLineMax(k) > room + 1) cut = "w";   // 行の終わりの空白は数えない
-                    int roomH = t.getHeight() - t.getTotalPaddingTop() - t.getTotalPaddingBottom();
-                    if (cut == null && l.getLineBottom(Math.max(0, Math.min(l.getLineCount(), t.getMaxLines()) - 1)) > roomH + 1) cut = "h";
-                    if (cut != null && !CUT_OK.equals(t.getTag())) bad.add("cut(" + cut + "):" + name);
-                }
-            }
-            // 画面外（横は入れ物の幅・縦は送れない所だけ）
-            int cw = box != null ? box.getWidth() : sw;
-            if (vr.left < -1 || vr.right > cw + 1) bad.add("offscreen-x:" + name);
-            if (box == null && (vr.top < -1 || vr.bottom > shh + 1)) bad.add("offscreen-y:" + name);
-            // 押せない釦（36dp より小さい）
-            if (v.isClickable() && v.isEnabled() && v.getHeight() > 0 && (v.getHeight() < 36 * d - 0.5f || v.getWidth() < 36 * d - 0.5f)) {
-                bad.add("small:" + name + " " + Math.round(v.getWidth() / d) + "x" + Math.round(v.getHeight() / d));
-            }
-            // 重なり（同じ入れ物の中・親子は除く）
-            for (int j = i + 1; j < leaves.size(); j++) {
-                if (boxes.get(j) != box) continue;
-                android.graphics.Rect wr = rects.get(j);
-                if (wr.isEmpty() || !q.setIntersect(vr, wr)) continue;
-                if (isInside(leaves.get(j), v) || isInside(v, leaves.get(j))) continue;   // 押せる行とその中の字
-                if (q.width() < 2 * d || q.height() < 2 * d) continue;
-                bad.add("overlap:" + name + "|" + label(leaves.get(j)));
-            }
-            // 上に重なる物の下（一番下まで送っても塞がれる・画面に映っている物だけ）
-            android.graphics.Rect gr = new android.graphics.Rect();
-            // 押せる物と、字の入った字の欄（監査 2 巡目: QR の頁の一番下の案内のような押せない字も、帯の下に隠れたら読めない）
-            boolean seen = v.isClickable() || (v instanceof TextView && ((TextView) v).getText().length() > 0);
-            if (seen && v.isShown() && v.getGlobalVisibleRect(gr)) {
-                vr = gr;
-                for (View o : over) {
-                    if (o == v || isInside(v, o)) continue;
-                    android.graphics.Rect or = new android.graphics.Rect();
-                    if (!o.getGlobalVisibleRect(or) || !or.contains(vr.centerX(), vr.centerY())) continue;
-                    ScrollView sv = scrollOf(v);
-                    if (sv == null || !sv.canScrollVertically(1)) bad.add("covered:" + name);
-                }
-            }
-        }
+        });
         StringBuilder b = new StringBuilder("{\"role\":\"" + (lineRole ? "line" : "recv") + "\",\"layout\":\"" + layout.id + "\",\"look\":\"" + Looks.chosen(this) + "\",\"lang\":\""
                 + getResources().getConfiguration().getLocales().get(0).getLanguage() + "\",\"n\":" + bad.size() + ",\"bad\":[");
         for (int i = 0; i < bad.size(); i++) b.append(i > 0 ? "," : "").append(Json.write(Json.obj("v", bad.get(i))));
         return b.append("]}").toString();
     }
 
-    /** 見えている葉の部品（字・釦・絵・カメラの絵）。重なる物（右下の丸・新しい版の帯）は別に見る。 */
-    private void walk(View v, List<View> out) {
-        if (v.getVisibility() != View.VISIBLE || v.getAlpha() == 0f) return;
-        if (v == fab || v == updateBand) return;
-        if (v instanceof android.view.ViewGroup) {
-            android.view.ViewGroup g = (android.view.ViewGroup) v;
-            for (int i = 0; i < g.getChildCount(); i++) walk(g.getChildAt(i), out);
-            if (v.isClickable() && v instanceof LinearLayout && g.getChildCount() > 0 && !(v.getParent() instanceof ScrollView)) out.add(v);
-            return;
-        }
-        if (v instanceof TextView && ((TextView) v).getText().length() == 0 && !v.isClickable()) return;
-        if (v instanceof TextView || v instanceof ImageView || v instanceof TextureView) out.add(v);
-    }
-
-    /** 頁の中の最初の送れる所（無ければ null）。 */
     private static ScrollView firstScroll(View v) {
-        if (v instanceof ScrollView) return (ScrollView) v;
-        if (v instanceof android.view.ViewGroup) {
-            android.view.ViewGroup g = (android.view.ViewGroup) v;
-            for (int i = 0; i < g.getChildCount(); i++) {
-                if (g.getChildAt(i).getVisibility() != View.VISIBLE) continue;
-                ScrollView s = firstScroll(g.getChildAt(i));
-                if (s != null) return s;
-            }
-        }
-        return null;
-    }
-
-    private static boolean isInside(View v, View o) {
-        for (android.view.ViewParent p = v.getParent(); p instanceof View; p = p.getParent()) if (p == o) return true;
-        return false;
-    }
-
-    private static boolean inScroll(View v) {
-        return scrollOf(v) != null;
-    }
-
-    private static ScrollView scrollOf(View v) {
-        for (android.view.ViewParent p = v.getParent(); p instanceof View; p = p.getParent()) if (p instanceof ScrollView) return (ScrollView) p;
-        return null;
-    }
-
-    private static String label(View v) {
-        CharSequence t = v instanceof TextView ? ((TextView) v).getText() : v.getContentDescription();
-        if ((t == null || t.length() == 0) && v instanceof TextView) t = ((TextView) v).getHint();
-        String s = t == null || t.length() == 0 ? v.getClass().getSimpleName() : t.toString().replace('\n', ' ');
-        return s.length() > 30 ? s.substring(0, 30) : s;
+        return UiCheck.firstScroll(v);
     }
 
     /** 全面の頁を一番上へ（支度の頁から QR の頁・組み合わせの頁を開くため）。新しい版の帯はいつもその上。 */
@@ -3208,6 +3320,11 @@ public class MainActivity extends Activity {
         page.bringToFront();
         if (dockView != null) dockView.bringToFront();
         placeDock(true);
+        h.post(new Runnable() {   // 頁の「開いた」の印は呼び元がこの後に付ける＝その後で帯を見直す
+            public void run() {
+                drawBand();
+            }
+        });
     }
 
     /** 一番上に開いている全面の頁（root の子を上から・無ければ null＝普段の画面）。戻るキー・試験の uicheck と同じ見方。 */
@@ -3226,9 +3343,10 @@ public class MainActivity extends Activity {
      * （頁には下の帯が無い＝浮いて一番下の行を塞いでいた）。pageOpen＝今開いた（閉じる時は topPage() で見る）。
      */
     private void placeDock(boolean pageOpen) {
+        drawBand();   // 頁が開いた・閉じた＝帯が押せるかも替わる（初めの支度・QR・組み合わせ・発信の頁の上では押せない）
         if (dockView == null || home == null) return;
         FrameLayout.LayoutParams l = (FrameLayout.LayoutParams) dockView.getLayoutParams();
-        int want = pageOpen || topPage() != null ? 0 : home.navHeight();
+        int want = pageOpen || topPage() != null ? 0 : home.bottomHeight();
         if (l.bottomMargin != want) {
             l.bottomMargin = want;
             dockView.setLayoutParams(l);
@@ -3382,7 +3500,7 @@ public class MainActivity extends Activity {
         if (g == null || g.page == null) return;
         if (openGrp != null && openGrp != g) Sheet.set(openGrp.page, false);
         openGrp = g;
-        if (g == recvGrp) drawSetRecv();
+        if (g == recvGrp || g == readyGrp) drawSetRecv();
         if (slide) Sheet.show(g.page, true);
         else Sheet.set(g.page, true);
     }
@@ -3417,6 +3535,19 @@ public class MainActivity extends Activity {
                 s = n == 0 ? s(R.string.m_set_sum_none) : s(n == 1 ? R.string.m_set_sum_count_one : R.string.m_set_sum_count_other, n);
             } else if (g == tryGrp) {
                 s = s(R.string.m_set_sum_try, s(Store.recAll(this) || Store.recFwd(this) ? R.string.m_set_sum_on : R.string.m_set_sum_off));
+            } else if (g == nameGrp) {
+                s = Recv.name(this);
+            } else if (g == readyGrp) {
+                int m = recvMissing();
+                hot = m > 0;
+                s = m == 0 ? s(R.string.m_set_done) : Txt.n("m_set_ready_left", m);
+            } else if (g == recvGrp && !lineRole) {
+                List<Line> ls = Recv.lines(this);
+                String stt = Recv.state(this);
+                boolean up = Recv.enabled(this) && (Recv.UP.equals(stt) || Recv.DIRECT.equals(stt));
+                s = ls.isEmpty() ? s(R.string.m_set_sum_none)
+                        : s(R.string.m_set_sum_parent, ls.size() == 1 ? ls.get(0).name : s(R.string.m_parent_many, ls.get(0).name, ls.size() - 1),
+                                s(up ? R.string.m_reach_ok : R.string.m_reach_no));
             } else if (g == recvGrp) {
                 boolean on = Recv.enabled(this);
                 int m = on ? recvMissing() : 0;
@@ -3465,14 +3596,30 @@ public class MainActivity extends Activity {
     }
 
     private LinearLayout switchRow(String name, SettingsKit.SwitchView sw, int leftPadDp, final Runnable act) {
+        return switchRow(name, null, sw, leftPadDp, act);
+    }
+
+    /** sub があれば、名前の下に薄い補足（14・muted）。行の最小の高さは設定の行の 56。 */
+    private LinearLayout switchRow(String name, String sub, SettingsKit.SwitchView sw, int leftPadDp, final Runnable act) {
         LinearLayout r = row();
-        r.setMinimumHeight(dp(SettingsKit.ROW_MIN_H_DP));
+        r.setMinimumHeight(dp(sub == null ? SettingsKit.ROW_MIN_H_DP : Tokens.Dims.setRowMin));
         r.setPadding(dp(leftPadDp), dp(8), dp(leftPadDp > 0 ? 16 : 0), dp(8));
         r.setBackground(SettingsKit.pressable(this, 0x00000000, 0x00000000, PRESSED, ACCENT, Math.min(RADIUS, 12), 0f));
         TextView n = text(name, T_BODY, FG);
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(0, -2, 1);
         nl.rightMargin = dp(12);
-        r.addView(n, nl);
+        if (sub == null) {
+            r.addView(n, nl);
+        } else {
+            n.setTypeface(Style.bold());
+            LinearLayout col = new LinearLayout(this);
+            col.setOrientation(LinearLayout.VERTICAL);
+            col.addView(n);
+            TextView sm = text(sub, T_TINY, MUTED);
+            sm.setLineSpacing(0, LEADING);
+            col.addView(sm);
+            r.addView(col, nl);
+        }
         r.addView(sw, new LinearLayout.LayoutParams(-2, -2));
         if (act != null) {
             r.setOnClickListener(new View.OnClickListener() {
@@ -3719,6 +3866,7 @@ public class MainActivity extends Activity {
 
     // ---- ⚙ の「この端末で受信」: 入り切り・表示名・準備状況・連携済みの親機・中継アドレス
 
+    /** 回線の役の「この端末で受信」の頁（今のまま 1 枚）: 入り切り・表示名・準備状況・連携済みの親機・中継アドレス。 */
     private void buildSetRecv(LinearLayout c) {
         TextView d = text(s(R.string.m_set_recv_desc), T_SMALL, MUTED);
         d.setLineSpacing(0, LEADING);
@@ -3731,10 +3879,19 @@ public class MainActivity extends Activity {
                 setRecv(!Recv.enabled(MainActivity.this));
             }
         }));
-
-        // 名前（回線の電話の一覧に出る・英数字と空白・_.- だけ）
         c.addView(SettingsKit.divider(this, LINE));
         c.addView(subHead(s(R.string.m_set_name_head)));
+        buildSetRecvName(c);
+        c.addView(SettingsKit.divider(this, LINE));
+        c.addView(subHead(s(R.string.m_set_ready_head)));
+        buildSetRecvReady(c);
+        c.addView(SettingsKit.divider(this, LINE));
+        c.addView(subHead(s(R.string.m_set_lines_head)));
+        buildSetRecvLines(c);
+    }
+
+    /** 名前の入力と［設定］（回線の電話の一覧に出る・英数字と空白・_.- だけ）。 */
+    private void buildSetRecvName(LinearLayout c) {
         LinearLayout nr = row();
         nr.setPadding(dp(16), 0, dp(16), dp(10));
         setRecvName = edit(Recv.name(this));
@@ -3749,21 +3906,24 @@ public class MainActivity extends Activity {
                 setRecvName.setText(got);
                 hideKeyboard();
                 note(got.equals(s) ? s(R.string.m_set_name_done, got) : s(R.string.m_set_name_fixed));
+                drawSummaries();
             }
         });
         LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(-2, dp(SET_CTL_H));
         ol.leftMargin = dp(GAP_S);
         nr.addView(nameOk, ol);
         c.addView(nr);
+    }
 
-        c.addView(SettingsKit.divider(this, LINE));
-        c.addView(subHead(s(R.string.m_set_ready_head)));
+    /** 準備状況の欄（中身は drawSetRecv が描く）。 */
+    private void buildSetRecvReady(LinearLayout c) {
         setRecvReady = new LinearLayout(this);
         setRecvReady.setOrientation(LinearLayout.VERTICAL);
         c.addView(setRecvReady);
+    }
 
-        c.addView(SettingsKit.divider(this, LINE));
-        c.addView(subHead(s(R.string.m_set_lines_head)));
+    /** 連携済みの親機の欄・［＋ 追加］・中継サーバーアドレス。 */
+    private void buildSetRecvLines(LinearLayout c) {
         setRecvLines = new LinearLayout(this);
         setRecvLines.setOrientation(LinearLayout.VERTICAL);
         c.addView(setRecvLines);

@@ -2,10 +2,10 @@
   {"id": "1", "name": "lay_1_name",
    "top": ["parent"],
    "tabs": {
-     "history": ["line_state", "recv_switch", "link_state", {"part": "history", "avatar": true, "call": true}, "targets", "calls"],
+     "history": ["line_state", "link_state", {"part": "history", "avatar": true, "call": true}, "targets", "calls"],
      "dial": ["dial"],
      "links": ["links"]},
-   "bottom": ["nav"]},
+   "bottom": [{"part": "recv_switch", "dial": true}, "nav"]},
   {"id": "2", "name": "lay_2_name",
    "top": ["parent"],
    "body": ["line_state",

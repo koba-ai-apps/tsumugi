@@ -94,6 +94,11 @@ class FakeServer:
         self.net = ["172.16.100.4"]
         self.main_open = False
         self.stops = 0
+        self.net_ok = True      # 窓の帯も見る「電話から届く網にいるか」（Tray.check_net が入れる）
+        self.status_pushes = 0
+
+    def push_status(self):
+        self.status_pushes += 1
 
     def hosts(self):
         return self.net
@@ -128,7 +133,7 @@ class ViewTest(unittest.TestCase):
         self.assertRegex(tray.hhmm(t), r"^\d\d:\d\d$")
 
     def test_no_phone_and_offline(self):
-        self.assertEqual(self.v(phones=0), ("nophone", "子機・電話をまだ足していません"))
+        self.assertEqual(self.v(phones=0), ("nophone", "子機・電話をまだ追加していません"))
         k, tip = self.v(net=False)
         self.assertEqual(k, "offline")
         self.assertIn("電話から届きません", tip)
@@ -156,7 +161,7 @@ class ViewTest(unittest.TestCase):
 
     def test_menu_words(self):
         self.assertEqual([it and it[1] for it in tray.menu_items()],
-                         ["開く", "電話を足す", "マイクとスピーカーを試す", None, "終わる"])
+                         ["開く", "電話を追加", "マイクとスピーカーを試す", None, "終わる"])
         self.assertEqual(tray.menu_items(armed=True)[-1][1], "もう一度押すと終わる")
         self.assertEqual([it[0] for it in tray.menu_items() if it and it[2]], [tray.ID_OPEN])   # 太字は「開く」だけ
 
@@ -182,7 +187,7 @@ class TrayIconTest(TrayBase):
         self.assertEqual(self.shell.of("modify"), [])   # 変わらなければ触らない
         self.srv.phones = 0
         self.tray.tick()
-        self.assertEqual(self.shell.of("modify"), [("modify", "nophone", "子機・電話をまだ足していません")])
+        self.assertEqual(self.shell.of("modify"), [("modify", "nophone", "子機・電話をまだ追加していません")])
 
     def test_ringing_blinks_then_talk_then_idle(self):
         self.tray.start()
@@ -211,6 +216,21 @@ class TrayIconTest(TrayBase):
         self.srv.hosts = lambda: 1 / 0   # 調べられない時は「届く」のまま
         self.tray.check_net()
         self.assertTrue(self.tray.net)
+
+    def test_net_check_feeds_page_band(self):
+        """網の判定は受け手にも渡り（窓の帯が同じ判定を見る）、調べるたびに窓へ status を送らせる。"""
+        self.srv.net = []
+        self.tray.check_net()
+        self.assertFalse(self.srv.net_ok)
+        self.assertEqual(self.srv.status_pushes, 1)
+        self.srv.net = ["100.64.0.51"]
+        self.tray.check_net()
+        self.assertTrue(self.srv.net_ok)
+        self.assertEqual(self.srv.status_pushes, 2)
+        self.srv.push_status = lambda: 1 / 0   # 窓へ送れなくても印の判定は続く
+        self.tray.check_net()
+        self.assertTrue(self.tray.net)
+        self.assertTrue(any("窓へ状態を送れませんでした" in l for l in self.logs))
 
     def test_add_retried_until_taskbar_is_ready(self):
         self.shell.add_ok = False
@@ -571,7 +591,14 @@ class BrandTest(unittest.TestCase):
         self.assertEqual(px(img, 48, 30, 30)[:3], self.dk["accent"])       # 右下の朱の丸
         self.assertEqual(px(img, 48, 36, 36)[:3], self.dk["on-accent"])    # その中の「＋」
         img = brand.render(brand.layers(full, "offline", self.dk), 48)
-        self.assertEqual(px(img, 48, 24, 24)[:3], self.dk["bg"])           # 斜めの線の芯
+        self.assertEqual(px(img, 48, 24, 24)[:3], self.dk["muted"])        # 本体は灰のまま（斜めの線は無い）
+        self.assertEqual(px(img, 48, 30, 36)[:3], self.dk["bad"])          # 右下の赤い丸（「＋」と同じ置き場）
+        self.assertEqual(px(img, 48, 36, 36)[:3], self.dk["on-accent"])    # その中の「×」の交点
+        self.assertEqual(px(img, 48, 33, 33)[:3], self.dk["on-accent"])    # 「×」の斜めの線
+        for tk in (self.lt, self.dk):   # 明るい・暗いタスクバーのどちらでも、赤い丸は同じ置き場・「＋」の朱とは別の色
+            img = brand.render(brand.layers(full, "offline", tk), 48)
+            self.assertEqual(px(img, 48, 30, 36)[:3], tk["bad"])
+            self.assertNotEqual(tk["bad"], tk["accent"])
 
     def test_shapes(self):
         f = brand.shape({"k": "arc", "c": [24, 24], "r": 10, "w": 4, "a": [0, 90]})

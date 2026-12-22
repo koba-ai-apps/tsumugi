@@ -18,7 +18,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * 2026-12-04（画面の決まり 7本柱改修）: Android 設定画面の共通部品（Java 8・Android SDK のみ）。
+ * 2026-12-04（UI の決まり 7本柱改修）: Android 設定画面の共通部品（Java 8・Android SDK のみ）。
  * - カード外のセクション見出し（14sp Bold muted・上余白 18dp）
  * - 最大幅 600dp の角丸カードと左 16dp インセットの区切り線
  * - ピル型トグルスイッチ（50×28dp・ON＝accent 塗り＋右つまみ、OFF＝pad 塗り＋1.5dp controlLine 枠＋枠付き左つまみ）と行全体タップ
@@ -80,11 +80,20 @@ public final class SettingsKit {
         return h;
     }
 
-    /** 角丸の設定カード本体。 */
+    /**
+     * 角丸の設定カード本体。外枠の線は前景（中の行より上）に描き、中の行はカードの角丸で切り抜く。
+     * 線を背景に描くと、行の地（角 12 の丸み）が線を隠し、行の継ぎ目だけ線が見えて縁がボコボコになる（2026-12-20）。
+     */
     public static LinearLayout cardBox(Context c, int cardColor, int lineColor) {
         LinearLayout box = new LinearLayout(c);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setBackground(roundRect(c, cardColor, lineColor, CARD_RADIUS_DP, 1f));
+        if (android.os.Build.VERSION.SDK_INT >= 23) {
+            box.setBackground(roundRect(c, cardColor, 0, CARD_RADIUS_DP, 0f));
+            box.setForeground(roundRect(c, 0x00000000, lineColor, CARD_RADIUS_DP, 1f));
+            box.setClipToOutline(true);
+        } else {
+            box.setBackground(roundRect(c, cardColor, lineColor, CARD_RADIUS_DP, 1f));
+        }
         box.setElevation(dp(c, 1));
         box.setPadding(0, dp(c, 2), 0, dp(c, 2));
         return box;

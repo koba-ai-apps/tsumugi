@@ -210,6 +210,14 @@
             android:exported="true"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
+        <!-- 1.1.2: 自分で起こした shell の係が binder を渡しに来る口（OwnProvider・開けるのは shell・root だけ） -->
+        <provider
+            android:name=".OwnProvider"
+            android:authorities="io.github.kobaaiapps.tsumugi.own"
+            android:multiprocess="false"
+            android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
         <!-- 更新の答え（Android の PackageInstaller から・よそのアプリからは来ない） -->
         <receiver android:name="io.github.kobaaiapps.update.Done" android:exported="false" />
 
@@ -239,7 +247,8 @@
         <activity
             android:name=".recv.RingActivity"
             android:theme="@android:style/Theme.DeviceDefault.DayNight"
-            android:screenOrientation="portrait"
+            android:screenOrientation="fullUser"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
             android:launchMode="singleTask"
             android:taskAffinity="io.github.kobaaiapps.tsumugi.ring"
             android:excludeFromRecents="true"

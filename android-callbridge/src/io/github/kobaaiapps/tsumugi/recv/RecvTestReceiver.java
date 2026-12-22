@@ -167,11 +167,15 @@ public final class RecvTestReceiver extends BroadcastReceiver {
             } else {
                 out = uiFake(app);
             }
-        } else if ("ui".equals(d) || "uicheck".equals(d) || "open".equals(d) || "scroll".equals(d) || "band".equals(d) || "fakepc".equals(d)) {
+        } else if ("ui".equals(d) || "uicheck".equals(d) || "open".equals(d) || "scroll".equals(d) || "band".equals(d) || "fakepc".equals(d)
+                || "status".equals(d)) {
             out = io.github.kobaaiapps.tsumugi.MainActivity.testHook(app, d, i.getStringExtra("v"));
+        } else if ("ringcheck".equals(d) || "ringstatus".equals(d)) {
+            // 2026-12-18: 着信の画面（鳴っている最中・通話中・折り返し待ち・終わりの文）の形の見張りと状態の帯（試験用に組んだ版だけ）
+            out = RingActivity.testHook(d);
         } else {
             out = "do=on|off|pair|state|hosts|log|nonum|hist|sendwav|f7wav|voip|voiptarget|recall|linevia|prune|away|place|directtest"
-                    + "|uifake|ui|uicheck|open|scroll|band|fakepc";
+                    + "|uifake|ui|uicheck|open|scroll|band|fakepc|status|ringcheck|ringstatus";
         }
         setResultCode(Activity.RESULT_OK);
         setResultData(out);

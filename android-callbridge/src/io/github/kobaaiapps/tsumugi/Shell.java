@@ -10,7 +10,13 @@ import android.os.Looper;
 import android.os.Parcel;
 import android.os.RemoteException;
 
+import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.List;
+
+import io.github.kobaaiapps.tsumugi.core.OwnStart;
 import io.github.kobaaiapps.tsumugi.shell.BridgeService;
+import io.github.kobaaiapps.tsumugi.shell.Starter;
 import rikka.shizuku.Shizuku;
 
 /**
@@ -185,7 +191,8 @@ public final class Shell {
                         once.on(null, NO_HOLD);
                         return;
                     }
-                    Shizuku.bindUserService(args(app), conn);
+                    if (Starter.needed()) ownBind(app, conn);
+                    else Shizuku.bindUserService(args(app), conn);
                 } catch (Throwable t) {
                     once.on(null, NO_BIND);
                 }
@@ -205,6 +212,89 @@ public final class Shell {
         }, timeoutMs);
         // もう届いていればすぐ・まだなら届いた時に呼ばれる（アプリが起きた直後は少し遅れて届く）
         Shizuku.addBinderReceivedListenerSticky(onBinder);
+    }
+
+    // ---- 1.1.2: MediaTek の端末では UserService が必ず落ちる＝係を自分で起こす（core/OwnStart・shell/Starter）
+
+    /** 起こした係が渡しに来るのを待つ長さ。この間に来た次の結びは、同じ1回に相乗りする（係を2つ起こさない）。 */
+    private static final long OWN_WAIT_MS = 6000;
+    private static final Object OWN = new Object();
+    private static final List<ServiceConnection> ownWait = new ArrayList<>();
+    private static String ownToken;
+    private static long ownAt;
+    private static IBinder ownLinked;
+
+    private static void ownBind(final Context app, ServiceConnection conn) {
+        final String token;
+        synchronized (OWN) {
+            long now = android.os.SystemClock.elapsedRealtime();
+            boolean waiting = ownToken != null && now - ownAt < OWN_WAIT_MS;
+            if (!waiting) ownWait.clear();   // 前の回は来なかった（待っていた側は時間切れで答え済み）
+            ownWait.add(conn);
+            if (waiting) return;
+            byte[] r = new byte[16];
+            new SecureRandom().nextBytes(r);
+            StringBuilder h = new StringBuilder();
+            for (byte x : r) h.append(String.format(java.util.Locale.ROOT, "%02x", x));
+            token = ownToken = h.toString();
+            ownAt = now;
+        }
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    String cmd = OwnStart.command(app.getApplicationInfo().sourceDir, app.getPackageName(), Starter.class.getName(), token, ver(app));
+                    // newProcess は部品の中で private（Shizuku の本体は今も受ける）＝名前で呼ぶ
+                    java.lang.reflect.Method m = Shizuku.class.getDeclaredMethod("newProcess", String[].class, String[].class, String.class);
+                    m.setAccessible(true);
+                    ((Process) m.invoke(null, new String[]{"/system/bin/sh", "-c", cmd}, null, null)).waitFor();
+                } catch (Throwable t) {
+                    android.util.Log.w("callbridge", "係を自分で起こせない", t);   // 結びは時間切れで NO_BIND になる
+                    synchronized (OWN) {
+                        if (token.equals(ownToken)) ownToken = null;   // 次の結びはすぐ起こし直せる
+                    }
+                }
+            }
+        }, "cb-ownstart").start();
+    }
+
+    /** 自分で起こした係が binder を渡しに来た（OwnProvider から・送り主は shell と確かめ済み）。今待っている合い言葉の時だけ受け取る。 */
+    static boolean arrived(String token, final IBinder b) {
+        final List<ServiceConnection> got;
+        synchronized (OWN) {
+            if (b == null || ownToken == null || !ownToken.equals(token)) return false;
+            ownToken = null;
+            got = new ArrayList<>(ownWait);
+            ownWait.clear();
+        }
+        final ComponentName n = new ComponentName(BridgeService.PKG, BridgeService.class.getName());
+        MAIN.post(new Runnable() {
+            @Override
+            public void run() {
+                for (ServiceConnection c : got) c.onServiceConnected(n, b);
+                if (got.isEmpty() || ownLinked == b) return;
+                final ServiceConnection first = got.get(0);
+                try {
+                    b.linkToDeath(new IBinder.DeathRecipient() {
+                        @Override
+                        public void binderDied() {
+                            MAIN.post(new Runnable() {
+                                @Override
+                                public void run() {
+                                    if (ownLinked != b) return;   // もう次の係に替わっている
+                                    ownLinked = null;
+                                    first.onServiceDisconnected(n);
+                                }
+                            });
+                        }
+                    }, 0);
+                    ownLinked = b;
+                } catch (RemoteException e) {
+                    first.onServiceDisconnected(n);
+                }
+            }
+        });
+        return true;
     }
 
     /** 係を呼ぶ（別の糸から）。答えの字を返す。係が死んでいれば RemoteException。 */

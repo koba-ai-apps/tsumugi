@@ -262,9 +262,27 @@ final class CallAudio {
         }
     }
 
+    /**
+     * 1.1.3: MediaTek の端末は VOICE_CALL を 2ch で開く＝左に相手の声・右に自分の声が分かれて入る（1ch で開くと左だけ＝自分の声が録れない。
+     * 2026-12-22 MediaTek の実機の実通話で確かめた）。ほかの端末は今まで通り 1ch（両側が混ざって入る）。
+     */
+    private static final boolean SPLIT = Starter.needed();
+
     private AudioRecord openCall(int rate) {
-        AudioRecord r = new AudioRecord.Builder().setAudioSource(VOICE_CALL).setAudioFormat(fmt(rate, AudioFormat.CHANNEL_IN_MONO))
-                .setBufferSizeInBytes(rate * 2).setContext(ctx).build();
+        if (SPLIT) {
+            try {
+                return openCall(rate, true);
+            } catch (Throwable t) {
+                log.log("VOICE_CALL を左右に分けて開けない: " + ShellEnv.cause(t) + " → 1ch で開く");
+            }
+        }
+        return openCall(rate, false);
+    }
+
+    private AudioRecord openCall(int rate, boolean split) {
+        AudioRecord r = new AudioRecord.Builder().setAudioSource(VOICE_CALL)
+                .setAudioFormat(fmt(rate, split ? AudioFormat.CHANNEL_IN_STEREO : AudioFormat.CHANNEL_IN_MONO))
+                .setBufferSizeInBytes(rate * (split ? 4 : 2)).setContext(ctx).build();
         if (r.getState() != AudioRecord.STATE_INITIALIZED) {
             r.release();
             throw new IllegalStateException("VOICE_CALL を開けない（" + rate / 1000 + "kHz）");
@@ -304,7 +322,7 @@ final class CallAudio {
                         a.startRecording();
                         real0 = System.currentTimeMillis();
                         if (a.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING) throw new IllegalStateException("録り始められない");
-                        first = new short[Pcm.RATE / 50];
+                        first = new short[Pcm.RATE / 50 * a.getChannelCount()];
                         firstK = a.read(first, 0, first.length);
                         if (firstK <= 0) throw new IllegalStateException("read=" + firstK);
                         r = a;
@@ -326,7 +344,13 @@ final class CallAudio {
                 Pcm.Level lv = only ? new Pcm.Level(CALL_GAIN_MAX) : null;
                 if (only) log.log("VOICE_CALL を開いた: " + rate / 1000 + "kHz・小さい声は持ち上げる（最大 " + (int) CALL_GAIN_MAX + " 倍・割れない上限）");
                 Pcm.Down3 d3 = rate == Pcm.RATE ? null : new Pcm.Down3();
-                short[] buf = new short[rate / 50];
+                final int ch = r.getChannelCount();
+                final boolean split = ch == 2;
+                // 右（自分の声）は左と別に間引き・持ち上げる（大きさが違う）
+                Pcm.Down3 d3b = split && d3 != null ? new Pcm.Down3() : null;
+                Pcm.Level lvb = split && only ? new Pcm.Level(CALL_GAIN_MAX) : null;
+                int rawB = 0;
+                short[] buf = new short[rate / 50 * ch];
                 long n = 0, lastLog = real0;
                 int raw = 0, win = 0;
                 while (running) {
@@ -339,14 +363,24 @@ final class CallAudio {
                         k = r.read(buf, 0, buf.length);
                     }
                     if (k <= 0) throw new IllegalStateException("read=" + k);
-                    n += k;
-                    short[] o = d3 == null ? java.util.Arrays.copyOf(buf, k) : d3.feed(buf, k);
+                    n += k / ch;
+                    short[] in = split ? Pcm.side(buf, k, 0) : java.util.Arrays.copyOf(buf, k);
+                    short[] o = d3 == null ? in : d3.feed(in, in.length);
+                    short[] own = null;
+                    if (split) {
+                        own = Pcm.side(buf, k, 1);
+                        if (java.util.Arrays.equals(in, own)) own = new short[own.length];   // 左右が同じ音の端末（1ch の写し）では二重に足さない
+                        if (d3b != null) own = d3b.feed(own, own.length);
+                        rawB = Math.max(rawB, Pcm.peak(own, own.length));
+                    }
                     if (lv != null) {
-                        int p = Pcm.peak(o, o.length);
+                        int p = Math.max(Pcm.peak(o, o.length), own == null ? 0 : Pcm.peak(own, own.length));
                         if (p > raw) raw = p;
                         if (p > win) win = p;
                         o = lv.apply(o, o.length);
+                        if (own != null) own = lvb.apply(own, own.length);
                     }
+                    if (own != null) o = Pcm.add(o, own);
                     rec.write(o, o.length);
                     long now = System.currentTimeMillis();
                     if (lv != null && now - lastLog >= 30_000) {
@@ -360,7 +394,8 @@ final class CallAudio {
                 log.log(String.format(java.util.Locale.US, "VOICE_CALL の録音: 音 %.1f 秒・実時間 %.1f 秒（比 %.2f＝1 から外れていれば速さが狂っている）・%dkHz%s",
                         sec, real, real > 0 ? sec / real : 0, rate / 1000,
                         lv == null ? "" : String.format(java.util.Locale.US, "・持ち上げ前の大きさ 最大 %d・持ち上げ 最大 %.1f 倍%s", raw, lv.top(),
-                                raw == 0 ? "・無音（Android が黙らせている=" + silenced(r) + "）" : "")));
+                                raw == 0 ? "・無音（Android が黙らせている=" + silenced(r) + "）" : ""))
+                        + (split ? "・左右に分けて録った（こちらの声の最大 " + rawB + "）" : ""));
             } catch (Throwable t) {
                 if (running) log.log("VOICE_CALL の録音が止まった: " + ShellEnv.cause(t));
             } finally {

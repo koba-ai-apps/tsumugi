@@ -103,16 +103,42 @@ public final class Update {
     private static final Pattern SHA = Pattern.compile("[0-9a-f]{64}");
 
     public static final class Info {
+        /**
+         * 2026-12-18: GitHub の道（Release）の版の番号＝apk を取るまで分からない。名前で今より新しいと確かめた物だけ返す（古ければ null）＝
+         * {@link #newer} は今のまま真。取った apk は「版の名前がタグと同じ・版の番号が今より上」で確かめる（{@link #verifyWhy}）。
+         */
+        public static final int BY_NAME = Integer.MAX_VALUE;
+
         public final int code;
         public final String name, sha256;
         public final long size;
+        /** 2026-12-18: 取る先（GitHub の道だけ・配り口の道は null＝HOSTS の /apk）。 */
+        public final String url;
 
         public Info(int code, String name, String sha256, long size) {
+            this(code, name, sha256, size, null);
+        }
+
+        public Info(int code, String name, String sha256, long size, String url) {
             this.code = code;
             this.name = name;
             this.sha256 = sha256;
             this.size = size;
+            this.url = url;
         }
+    }
+
+    /**
+     * 2026-12-18: 取ってきた apk が このアプリの・その版の・いつもの鍵で署名された物か（合えば null・合わなければ画面の言葉）。
+     * Updater.verify が PackageManager で読んだ値を渡す（Android に頼らない所を試験で縛るため・訳と順は前の Updater.verify と同じ）。
+     * 配り口の道: 版の番号が答えと同じで今より上。GitHub の道（i.url あり）: 版の名前がタグと同じで、版の番号が今より上。
+     */
+    public static String verifyWhy(String myPkg, String gotPkg, long gotCode, String gotName, Info i, long current, byte[][] mine, byte[][] theirs) {
+        if (myPkg == null || !myPkg.equals(gotPkg)) return "別のアプリのファイルです";
+        if (i.url == null ? gotCode != i.code || gotCode <= current : gotName == null || !gotName.equals(i.name) || gotCode <= current)
+            return "バージョンが合いません";
+        if (!sameSigners(mine, theirs)) return "署名がいつもと違うため、更新しません";
+        return null;
     }
 
     /** 答えを読む（形が違えば IllegalArgumentException）。 */
@@ -211,7 +237,7 @@ public final class Update {
         p[0]++;
     }
 
-    private static Object value(String s, int[] p) {
+    static Object value(String s, int[] p) {   // 2026-12-18: Release の入れ子の読みも使う
         if (p[0] >= s.length()) throw new IllegalArgumentException("値が無い");
         char c = s.charAt(p[0]);
         if (c == '"') return str(s, p);
@@ -231,7 +257,7 @@ public final class Update {
         }
     }
 
-    private static String str(String s, int[] p) {
+    static String str(String s, int[] p) {
         expect(s, p, '"');
         StringBuilder b = new StringBuilder();
         while (true) {

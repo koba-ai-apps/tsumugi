@@ -215,7 +215,13 @@ public final class Layouts {
             if (!PARTS.contains(p)) return "知らない部品 " + p;   // 記録
             if (!seen.add(p)) return "同じ部品が2回 " + p;   // 記録
         }
-        for (Item i : l.bottom) if (!P_NAV.equals(i.part)) return "bottom に置けるのは nav だけ";   // 記録
+        // 2026-12-18（つむぎの画面刷新・計画 7.1）: bottom に置けるのは操作バー（recv_switch）と nav だけ・recv_switch が先（操作バーが下の帯の上）
+        boolean sawNav = false;
+        for (Item i : l.bottom) {
+            if (!P_NAV.equals(i.part) && !P_RECV_SWITCH.equals(i.part)) return "bottom に置けるのは recv_switch と nav だけ";   // 記録
+            if (P_NAV.equals(i.part)) sawNav = true;
+            else if (sawNav) return "bottom は recv_switch が先（nav の上に置く）";   // 記録
+        }
         for (Item i : l.floating) if (!P_FAB.equals(i.part)) return "float に置けるのは fab だけ";   // 記録
         // nav・fab・dial は決まった所だけ（top・body と、tabs の history・links にも置けない・監査 1 巡目）
         List<List<Item>> inner = new java.util.ArrayList<>(Arrays.asList(l.top, l.body));
@@ -223,7 +229,7 @@ public final class Layouts {
         for (List<Item> s : inner) {
             for (String p : names(s)) if (p.equals(P_NAV) || p.equals(P_FAB) || p.equals(P_DIAL)) return p + " は top・body・tabs の history と links に置けない";   // 記録
         }
-        boolean nav = !l.bottom.isEmpty();
+        boolean nav = sawNav;
         if (nav != (l.tabs != null)) return "tabs と nav は組で使う";   // 記録
         if (l.tabs != null) {
             if (!l.tabs.keySet().equals(new HashSet<>(TABS))) return "tabs の鍵は history・dial・links の 3 つちょうど";   // 記録

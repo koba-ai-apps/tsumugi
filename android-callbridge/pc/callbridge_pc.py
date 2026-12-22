@@ -4,7 +4,7 @@ Python の標準の部品だけ（証明書づくりだけ Git for Windows の o
 アプリの名前と印（アイコン）は ../brand.json の1か所（読むのは brand.py）。
   serve      電話を待つ（0.0.0.0:18780・TLS）＋窓の口（127.0.0.1:18781・HTTP と WebSocket）。通知領域（タスクトレイ）に印を出して
              居続け（tray.py）、鳴ったら小窓を出して鳴らす。もう動いていれば、その本体の窓を開いて終わる（二重に起きない）
-  open       動いている受け手に本体の窓（繋いだ電話の一覧・電話を足す・マイクの試し）を出させる（動いていなければ起こす）
+  open       動いている受け手に本体の窓（接続先の電話の一覧・電話を追加・マイクの試し）を出させる（動いていなければ起こす）
   status     動いているか・口・電話の数（札は出さない）
   restart    動いている受け手を止めて起こし直す（版を上げた後・管理者の許しは要らない）
   install    ログオンで起こす・デスクトップの近道・防火壁の規則2本・受け手を起こす（--dry-run はするだけ出す・
@@ -58,7 +58,7 @@ APP = BRAND["name"]
 # 頁のファイル（ui/*.html）に書いてある名前。置き字（__APP__ 等）にしない＝リポジトリが新しくなった後も動いたままの
 # 古い受け手（0.1・この字を替えずに出す）が、窓の題「電話つなぎ ― 着信」で着信の小窓を探して手前に出せるように
 PAGE_NAME = "電話つなぎ"
-VERSION = "0.2.0"
+VERSION = "0.3.1"   # 0.3.1（12/22）: 新しい版を自分で見つけて起こし直す（CodeWatch）
 PORT = 18780
 UI_PORT = 18781
 PROTO = 1
@@ -916,12 +916,12 @@ class Windows:
                 self._end_timer = None
         if not self.s.has_ws("ring") and not self._recent("ring"):
             l, t, r, b = work_area()
-            w, h = 380, 200
+            w, h = 380, 320   # 帯・回線のピル・名前・「出る」64・「切る」56 が収まる高さ（画面の刷新 0.3.0）
             self._launch("ring", w, h, r - w - 16, b - h - 16)
         self._wait(RING_TITLE, self._topmost)
 
     def main(self, do=None):
-        """本体の窓を出す（開いていれば手前へ）。do＝開いた窓にさせる事（pair＝電話を足す・mic＝マイクとスピーカーを試す）。"""
+        """本体の窓を出す（開いていれば手前へ）。do＝開いた窓にさせる事（pair＝電話を追加・mic＝マイクとスピーカーを試す）。"""
         if do:
             self.s.ask_page(do)
         if not self.s.has_ws("main") and not self._recent("main"):
@@ -1347,6 +1347,8 @@ class Server:
         self.pair = None
         self.todo = None         # 本体の窓にさせる事（何を, いつ頼んだか）＝窓が繋がった時に渡す
         self.seen = None         # 電話から最後に届いた時（名乗りが通った時・UNIX 秒）＝トレイの一言に出す
+        self.net_ok = True       # 電話から届く網にこの PC がいるか（トレイの印が 15 秒ごとに調べて入れる・窓の帯もこれを見る）
+        self._status = None      # 窓へ最後に送った status（変わった時だけ送り直す）
         self.drops = {}
         self.stopping = False
         self.socks = []
@@ -1779,6 +1781,29 @@ class Server:
             wss = list(self.ws)
         for w in wss:
             self._quiet(w.send_json, m)
+        if m.get("t") in ("state", "devices"):
+            self._quiet(self.push_status)   # 着信の様子・電話の数が変わった＝窓の帯も変わるかもしれない
+
+    def status_msg(self):
+        """窓の帯の材料。判定はトレイの印と同じ（tray.view）＝印と帯がずれない。
+        {t:"status", kind: ringing|active|nophone|offline|idle, hint: 印に乗せる一言, phones: 電話の数, net: 電話から届く網にいるか}"""
+        import tray   # 遅らせて読む（tray は ctypes を使うだけで、この中身は呼ばない）
+        c = self.call
+        s = {"call": c.st if c is not None else None, "name": c.name if c is not None else "",
+             "phones": self.devices.count(), "net": self.net_ok, "seen": self.seen}
+        kind, hint = tray.view(s, APP)
+        return {"t": "status", "kind": kind, "hint": hint, "phones": s["phones"], "net": s["net"]}
+
+    def push_status(self):
+        """status を、前に送った物と変わっていれば全部の窓へ送る（頁がつながった直後は _ws が直に送る）。"""
+        m = self.status_msg()
+        with self.lock:
+            if m == self._status:
+                return
+            self._status = m
+            wss = list(self.ws)
+        for w in wss:
+            self._quiet(w.send_json, m)
 
     TODO_SEC = 30.0   # 頼んでからこの間に本体の窓が繋がらなければ捨てる（後から開いた窓が勝手に動かない）
 
@@ -2045,6 +2070,12 @@ class Server:
         ws.send_json({"t": "hello", "version": VERSION, "pc": os.environ.get("COMPUTERNAME", "") or self.name,
                       "port": self.port})
         ws.send_json(self.state_msg())
+        def _send_status():   # 帯の材料（頁がつないだ直後と、変わった時に送る）。組み立てに失敗しても頁の続きを止めない
+            m = self.status_msg()
+            ws.send_json(m)
+            with self.lock:
+                self._status = m
+        self._quiet(_send_status)
         if kind == "main":
             ws.send_json({"t": "devices", "list": self.devices.public()})
             ws.send_json({"t": "history", "list": self.history.public()})
@@ -2121,10 +2152,7 @@ def no_screen(sid=None):
 
 
 def spawn_serve():
-    flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-    exe = pythonw_path() if os.path.isfile(pythonw_path()) else sys.executable
-    subprocess.Popen([exe, os.path.abspath(__file__), "serve"], close_fds=True, creationflags=flags,
-                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    spawn_cmd("serve")
 
 
 def running(base=None):
@@ -2271,6 +2299,84 @@ def cmd_status():
     return 1
 
 
+def code_stamp(d=None):
+    """受け手の中身（この置き場の .py・試験を除く）と名前の表 brand.json の指紋。頁（html・js）は開くたびに読むので見ない。
+    読めない物が1つでもあれば None（ほかの処理がつかんでいる・取り込みの途中＝次に見直す）。"""
+    d = d or HERE
+    h = hashlib.sha256()
+    try:
+        names = sorted(n for n in os.listdir(d) if n.endswith(".py") and not n.startswith("test_"))
+        for p in [os.path.join(d, n) for n in names] + [os.path.join(d, "..", "brand.json")]:
+            with open(p, "rb") as f:
+                h.update(os.path.basename(p).encode("utf-8") + b"\0" + f.read() + b"\0")
+    except OSError:
+        return None
+    return h.hexdigest()
+
+
+def code_loads(d=None, runner=run):
+    """新しい中身を別の処理で実際に読み込めるか（字の誤り・部品の食い違い・壊れた brand.json）。
+    今の受け手を止める前に試す＝起きられない版に替えて受け手が居なくなるのを防ぐ。"""
+    code = ("import sys; sys.path.insert(0, sys.argv[1]); import callbridge_pc as c, tray; "
+            "sys.exit(1 if 'error' in c.BRAND else 0)")
+    return runner([sys.executable, "-B", "-c", code, d or HERE], timeout=60)[0] == 0
+
+
+class CodeWatch:
+    """2026-12-22: PC は止まっているのが普通＝版を上げても待たない。リポジトリが新しくなったら（自動の取り込み）、
+    受け手が自分で気づき、着信・通話の無い時に起こし直す（restart を別の処理で打つ＝今の受け手を止めて新しい版で起こす）。
+    restart が断られた（すれ違いで着信した）時は、この受け手が生きたまま＝次に見た時にまた打つ。"""
+
+    def __init__(self, log, stamp=code_stamp, loads=code_loads, busy=in_call, spawn=None, stopping=lambda: False,
+                 settle=lambda: time.sleep(10)):
+        self.log, self.stamp, self.loads, self.busy = log, stamp, loads, busy
+        self.spawn = spawn or (lambda: spawn_cmd("restart"))
+        self.stopping, self.settle = stopping, settle
+        self.start = stamp()
+        self.bad = None   # 読み込めなかった中身（記録に書くのは1回だけ・試すのは毎回）
+
+    def check(self):
+        """1回見る。起こし直しを打ったら True。"""
+        now = self.stamp()
+        if self.start is None:   # 起きた時に読めなかった＝今の物を元にする
+            self.start = now
+        if now is None or now == self.start:
+            return False
+        self.settle()
+        if self.stamp() != now or self.busy():
+            return False   # 取り込みの途中・電話の最中＝次に見た時
+        if not self.loads():
+            if self.bad != now:
+                self.log("新しい版を読み込めません＝起こし直さず今の版で動き続けます")
+            self.bad = now
+            return False
+        if self.stopping() or self.busy():
+            return False
+        self.log("新しい版を見つけました＝起こし直します")
+        self.spawn()
+        return True
+
+
+def spawn_cmd(cmd):
+    flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+    exe = pythonw_path() if os.path.isfile(pythonw_path()) else sys.executable
+    subprocess.Popen([exe, os.path.abspath(__file__), cmd], close_fds=True, creationflags=flags,
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+CODE_WATCH_SEC = int(os.environ.get("CALLBRIDGE_CODE_WATCH_SEC") or 300)   # 試しで短くする時だけ環境変数
+
+
+def watch_code(s, log, every=CODE_WATCH_SEC):
+    w = CodeWatch(log, stopping=lambda: s.stopping)
+    while not s.stopping:
+        time.sleep(every)
+        try:
+            w.check()
+        except Exception as e:   # noqa: BLE001 — 1回の失敗で見張りをやめない
+            log("新しい版を確かめられませんでした（%s）" % type(e).__name__)
+
+
 def cmd_serve(a):
     os.makedirs(home(), exist_ok=True)
     log = Log(os.path.join(home(), "callbridge.log"), echo=sys.stdout is not None)
@@ -2305,6 +2411,8 @@ def cmd_serve(a):
     # 0.5.11: どの網を許して起きたか（私たちの既定 private/defaults.properties か公開の既定か）
     log("許す網: %s" % ("LAN 無し（private/defaults.properties が無いか lan.nets が読めない）＝Tailscale だけ" if not LAN_SPEC
                        else "この PC と同じ Wi-Fi の網（公開の既定）と Tailscale" if LAN_WIFI else "%s と Tailscale" % fw_lan()))
+    if os.name == "nt" and not a.no_window:   # 新しい版を見つけたら自分で起こし直す（画面のある受け手だけ・試験の受け手は見ない）
+        threading.Thread(target=watch_code, args=(s, log), daemon=True).start()
     try:
         if os.name == "nt" and not a.no_window and not getattr(a, "no_tray", False):
             try:
@@ -2373,10 +2481,12 @@ def firewall_remove_script():
                      for n in (RULE_TS, RULE_LAN, RULE_TS + " (new)", RULE_LAN + " (new)")) + "\n'removed'"
 
 
-PS_NET = ("$ErrorActionPreference='SilentlyContinue';"
+# 4つ目は住所の状態。切れた Wi-Fi の口には前の網の住所が Deprecated で残り、網の種類（接続の設定）が無い
+# ＝それを数えると「不明」と誤って出る（2026-12-18 に起きた）。口の名前は日本語もある＝出力は UTF-8 にする。
+PS_NET = ("$ErrorActionPreference='SilentlyContinue';[Console]::OutputEncoding=[Text.Encoding]::UTF8;"
           "Get-NetIPAddress -AddressFamily IPv4 | ForEach-Object {"
           "$p=Get-NetConnectionProfile -InterfaceIndex $_.InterfaceIndex|Select-Object -First 1;"
-          "'{0}|{1}|{2}' -f $_.IPAddress,$_.InterfaceAlias,$p.NetworkCategory }")
+          "'{0}|{1}|{2}|{3}' -f $_.IPAddress,$_.InterfaceAlias,$p.NetworkCategory,$_.AddressState }")
 
 
 def powershell(script, runner=run, timeout=60):
@@ -2392,6 +2502,8 @@ def net_warnings(runner=run):
     warn = []
     for line in out.splitlines():
         p = line.strip().split("|")
+        if len(p) == 4 and p[3] in ("Preferred", ""):   # 使っている住所だけ（Deprecated・Tentative 等は外す）
+            p = p[:3]
         if len(p) == 3 and qr_host_ok(p[0]) and _v4(p[0]) not in TS_NET and p[2] != "Private":
             warn.append("★ %s（%s）の網が Private でない（%s）＝LAN からは届かない（Tailscale からは届く）" % (p[1], p[0], p[2] or "不明"))
     return warn
@@ -2439,7 +2551,7 @@ def shortcut_script(lnk, pythonw, ico=None):
     me = ps_path(os.path.abspath(__file__))
     icon = "$s.IconLocation = '%s'; " % ps_path(ico) if ico else ""
     return ("$s = (New-Object -ComObject WScript.Shell).CreateShortcut('%s'); $s.TargetPath = '%s'; $s.Arguments = '%s'; "
-            "$s.WorkingDirectory = '%s'; $s.Description = '%s（繋いだ電話・電話を足す・マイクの試し）'; %s$s.Save()") % (
+            "$s.WorkingDirectory = '%s'; $s.Description = '%s（接続先の電話・電話を追加・マイクの試し）'; %s$s.Save()") % (
         ps_path(lnk), ps_path(pythonw), '"%s" open' % me, ps_path(HERE), APP, icon)
 
 
@@ -2542,7 +2654,7 @@ def cmd_install(a, runner=run, out=say):
         out("5. 前の受け手が止まりませんでした（口が空かない）＝サインインし直すと新しい版で起きます")
         return 1
     spawn_serve()
-    out("5. 起こしました。通知領域の印（右クリック）かデスクトップの「%s」から電話を足してください" % APP)
+    out("5. 起こしました。通知領域の印（右クリック）かデスクトップの「%s」から電話を追加してください" % APP)
     return 0
 
 

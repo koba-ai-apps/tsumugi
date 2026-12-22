@@ -22,7 +22,8 @@ bash "$here/test/txtgen-check.sh"     # TxtGen が書き方の決まりを破っ
     "$c/update/src/io/github/kobaaiapps/update/Update.java" "$c/update/test/UpdateTest.java" \
     "$c/update/src/io/github/kobaaiapps/update/Feedback.java" "$c/update/test/FeedbackTest.java" \
     "$c/style/src/io/github/kobaaiapps/style/Tokens.java" "$c/style/test/TokensTest.java" \
-    "$c/style/src/io/github/kobaaiapps/style/Kit.java" "$c/style/test/KitTest.java"
+    "$c/style/src/io/github/kobaaiapps/style/Kit.java" "$c/style/test/KitTest.java" \
+    "$c/style/src/io/github/kobaaiapps/style/BandLook.java" "$c/style/test/StatusBandTest.java"
 # TLS の線の試験に使う、その場かぎりの証明書（試験の後は build/ ごと消してよい）
 "$JAVA_HOME/bin/keytool" -genkeypair -keystore "$out/test.p12" -storetype PKCS12 -storepass testpass -keypass testpass \
     -alias t -keyalg EC -groupname secp256r1 -validity 2 -dname "CN=callbridge test" >/dev/null 2>&1
@@ -58,6 +59,9 @@ fi
 "$JAVA_HOME/bin/java" -cp "$out" FeedbackTest
 "$JAVA_HOME/bin/java" -cp "$out" TokensTest
 "$JAVA_HOME/bin/java" -cp "$out" KitTest
+# 2026-12-18（つむぎの画面刷新）: 状態の帯の色の組（全テーマ×明暗×強さで字と地 4.5・枠 3.0・Android に頼らない所だけ）
+band_css="$c/../中継サーバー/dashboard/scripts/ui/kit.css"; [ -f "$band_css" ] || band_css="$here/pc/ui/kit.css"; [ -f "$band_css" ] || band_css=""
+"$JAVA_HOME/bin/java" -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$out" StatusBandTest $band_css
 # 回線の係（shell/・Android の上でしか動かない）の粗い見張り（監査 2026-11-23 で直した並び）
 bash "$here/test/shell-check.sh"
 # 2026-11-28: 画面の字の見張り（日本語の直書き・鍵の抜けと余り・引き方・設計メモ（非公開） の 4）

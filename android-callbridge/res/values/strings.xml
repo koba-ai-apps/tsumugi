@@ -20,7 +20,6 @@
     <string name="m_settings_close">Close settings</string>
     <string name="m_none_yet">Nothing yet</string>
     <string name="m_sep">&#160;·&#160;</string>
-    <string name="m_when_line">%1$s · %2$s</string>
     <string name="m_added">Added %1$s</string>
     <string name="m_adding">Adding %1$s…</string>
     <string name="m_add_failed">Couldn\'t add it</string>
@@ -33,36 +32,12 @@
     <string name="m_tab_links">Devices</string>
     <string name="m_tab_now">(current)</string>
 
-    <string name="m_parent_self">This phone (base phone)</string>
-    <string name="m_parent_power">Battery %1$s · Signal %2$s</string>
-    <string name="m_parent_none">Not linked to a base phone yet</string>
     <string name="m_parent_many">%1$s and %2$d more</string>
-    <string name="m_parent_off">Answer on this device: Off</string>
-    <string name="m_parent_on">Answer on this device: On</string>
-    <string name="m_signal_strong">strong</string>
-    <string name="m_signal_good">good</string>
-    <string name="m_signal_weak">weak</string>
-    <string name="m_signal_none">none</string>
 
     <string name="m_recv_switch">Answer on this device</string>
-    <string name="m_recv_up">Connected (calls will ring here)</string>
-    <string name="m_recv_direct">Waiting directly (no relay; calls will ring here)</string>
-    <string name="m_recv_wait">Waiting for Wi-Fi (waits on an allowed network)</string>
-    <string name="m_recv_down">Not connected (reconnecting by itself)</string>
-    <string name="m_recv_off_hint">Turn on to ring this device when the base phone gets a call</string>
-    <string name="m_ready_battery_one">Waiting may stop: battery optimization is on (%1$d step left) ›</string>
-    <string name="m_ready_battery_other">Waiting may stop: battery optimization is on (%1$d steps left) ›</string>
-    <string name="m_ready_left_one">%1$d setup step left ›</string>
-    <string name="m_ready_left_other">%1$d setup steps left ›</string>
-    <string name="m_ready_no_line">Not linked to a base phone yet (add one in Settings) ›</string>
     <string name="m_ring_off">Don\'t ring</string>
     <string name="m_battery_cant_open">Can\'t open the battery window. In Android Settings › Apps › %1$s › Battery, turn off optimization</string>
 
-    <string name="m_state_no_targets">Add devices and calls will ring there too</string>
-    <string name="m_state_away_one">Away from the allowed network. Calls ring on %1$d device</string>
-    <string name="m_state_away_other">Away from the allowed network. Calls ring on %1$d devices</string>
-    <string name="m_state_ready_one">Ready. Calls ring on %1$d device</string>
-    <string name="m_state_ready_other">Ready. Calls ring on %1$d devices</string>
     <string name="m_autostart_cant_open">Can\'t open the settings page. Turn on Settings › Apps › %1$s › Autostart</string>
     <string name="m_setup_card">First setup</string>
     <string name="m_shizuku_missing">Shizuku is not installed</string>
@@ -74,7 +49,6 @@
     <string name="m_targets">Devices</string>
     <string name="m_targets_none">None yet. Add one in ⚙ › Devices › + Add with QR</string>
     <string name="m_calls">Recent calls</string>
-    <string name="m_history">History</string>
     <string name="m_reach_ok">Connected</string>
     <string name="m_reach_far">Relay unreachable</string>
     <string name="m_reach_via_relay">Via relay</string>
@@ -336,7 +310,6 @@
     <string name="r_close">Close</string>
     <string name="r_decline">Decline</string>
     <string name="r_hang_up">Hang up</string>
-    <string name="r_left_toll">%1$s · %2$s</string>
     <string name="r_speaker">Speaker</string>
     <string name="r_mute">Mute</string>
     <!-- End of a call and troubles (Call, TalkService) -->
@@ -676,4 +649,58 @@
     <string name="v_note_hush_fail">Please hang up the %1$s call on the base phone (could not end the call from Tsumugi, and the other party hears silence)</string>
     <string name="v_note_link_fail">Please hang up the %1$s call on the base phone (the connection to the receiver was lost and the call could not be ended from Tsumugi, and the other party hears silence)</string>
     <string name="v_note_link_cut">The %1$s call was ended (the connection to the receiver was lost and did not come back)</string>
+
+    <!-- ==== 2026-12-18 つむぎの画面刷新（状態の帯・操作バー・設定の目次・着信の画面） ==== -->
+    <string name="m_band_speak">Status:</string>
+    <string name="m_head_parent_title">%1$s (base)</string>
+    <string name="m_targets_n_one">Devices (%1$d)</string>
+    <string name="m_targets_n_other">Devices (%1$d)</string>
+    <string name="m_reach_checking">Checking</string>
+    <string name="m_bar_on">Rings on incoming calls</string>
+    <string name="m_bar_off">Off (will not ring here)</string>
+    <string name="m_set_sec_recv">Receiving and connection</string>
+    <string name="m_set_recv_sub">Also rings this device on incoming calls</string>
+    <string name="m_grp_name">Name</string>
+    <string name="m_grp_ready">Setup</string>
+    <string name="m_grp_parent">Base phones</string>
+    <string name="m_set_ready_left_one">%1$d step left</string>
+    <string name="m_set_ready_left_other">%1$d steps left</string>
+    <string name="m_set_sum_parent">%1$s · %2$s</string>
+    <string name="m_band_setup">Setting up</string>
+    <string name="m_band_no_shizuku">Shizuku is not running</string>
+    <string name="m_band_no_grant">Shizuku needs permission</string>
+    <string name="m_band_no_phone">No phone permission</string>
+    <string name="m_band_see_card">Fix it in the card below</string>
+    <string name="m_band_no_targets">No devices</string>
+    <string name="m_band_add_in_settings">Add one in Settings</string>
+    <string name="m_band_away">Away</string>
+    <string name="m_band_away_n_one">Calls ring on %1$d device</string>
+    <string name="m_band_away_n_other">Calls ring on %1$d devices</string>
+    <string name="m_band_partial">%1$d connected, %2$d unreachable</string>
+    <string name="m_band_line_ready_one">Ringing on %1$d device</string>
+    <string name="m_band_line_ready_other">Ringing on %1$d devices</string>
+    <string name="m_band_power">Battery %1$s</string>
+    <string name="m_band_off">Receiving off</string>
+    <string name="m_band_off_hint">Will not ring on this device</string>
+    <string name="m_band_unpaired">No base phone</string>
+    <string name="m_band_ready_left_one">%1$d setup step left</string>
+    <string name="m_band_ready_left_other">%1$d setup steps left</string>
+    <string name="m_band_battery">Battery optimization may stop waiting</string>
+    <string name="m_band_standby">Standing by</string>
+    <string name="m_band_via">Connected to %1$s</string>
+    <string name="m_band_direct">Directly connected to %1$s</string>
+    <string name="m_band_wifi_wait">Waiting for Wi-Fi</string>
+    <string name="m_band_down">Not connected</string>
+    <string name="m_band_down_hint">Reconnecting by itself</string>
+    <string name="r_band_speak">Status:</string>
+    <string name="r_band_ended">Call ended</string>
+    <string name="r_band_missed">Missed call</string>
+    <string name="r_band_rejoin">Reconnecting</string>
+    <string name="r_band_ringing">Incoming</string>
+    <string name="r_band_from">From %1$s</string>
+    <string name="r_band_dialing">Calling</string>
+    <string name="r_band_talking">On call</string>
+    <string name="r_band_talking_time">On call %1$s</string>
+    <string name="r_kind_app">%1$s call</string>
+    <string name="r_kind_phone">Phone call</string>
 </resources>

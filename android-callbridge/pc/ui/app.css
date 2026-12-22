@@ -1,5 +1,6 @@
 /* 電話つなぎの頁（着信の小窓・本体の窓）。字と色は ud.css の変数だけ（画面の決まり「UD すっきり」）。
-   朱の --accent は塗り（白い字を載せる）、字にする朱は --accent-text。明るい画面の地は和紙・暗い画面は模様なし。 */
+   朱の --accent は塗り（白い字を載せる）、字にする朱は --accent-text。明るい画面の地は和紙・暗い画面は模様なし。
+   上の状態の帯は kit.css の .kit-band（0.3.0・画面の刷新 C 案）。ボタンの高さは全部 44 以上。 */
 :root{--tex:url("washi.svg?k=__K__")}
 @media (prefers-color-scheme:dark){:root{--tex:none}}
 *{box-sizing:border-box}
@@ -9,83 +10,118 @@ body{margin:0; background:var(--tex) var(--bg); color:var(--fg); font-family:var
 .num{font-variant-numeric:tabular-nums}
 
 button{font:inherit; font-size:var(--t-sum); color:var(--fg); background:var(--card); border:1px solid var(--line);
-  border-radius:12px; padding:8px 16px; min-height:40px; cursor:pointer; white-space:nowrap}
+  border-radius:12px; padding:8px 16px; min-height:44px; cursor:pointer; white-space:nowrap}
 button:not(:disabled):active{background:var(--pressed)}
 button:disabled{opacity:.45; cursor:default}
-button:focus-visible{outline:2px solid var(--accent-text); outline-offset:2px}
+button:focus-visible, .kit-band:focus-visible{outline:2px solid var(--accent-text); outline-offset:2px}
 button.primary{background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:700}
 button.primary:not(:disabled):active{background:var(--accent); filter:brightness(.9)}
 button.quiet{background:transparent; color:var(--muted)}
-button.small{font-size:var(--t-small); min-height:32px; padding:4px 12px; border-radius:10px}
 @media (hover:hover){
   button:not(:disabled):hover{border-color:var(--accent-text)}
   button.primary:not(:disabled):hover{filter:brightness(1.06)}
 }
+[hidden]{display:none !important}
+.gone{visibility:hidden}
 
-/* ---- 着信の小窓（幅 380 前後） */
-.ring{height:100%; display:flex; flex-direction:column; padding:10px 16px 14px}
-.ring .head{flex:1 1 auto; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:4px; min-height:0; overflow:hidden}
-.ring .meta{display:flex; align-items:center; gap:8px; width:100%; min-height:22px; white-space:nowrap; overflow:hidden}
-.ring .meta > *{line-height:1.3}
-.ring .label{flex:none; font-size:var(--t-small); color:var(--muted)}
-/* LINE の通話の札（11/25・公式の絵でなく字の札・緑の地に白い字） */
-.ring .apptag{flex:none; font-size:var(--t-small); font-weight:700; color:var(--on-accent); background:var(--good); border-radius:6px; padding:2px 8px}
-.ring .apptag[hidden]{display:none}
-.ring .name{display:block; width:100%; max-width:100%; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--t-head); font-weight:700; line-height:1.3}
-.ring .rest{flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; font-size:var(--t-name)}
-.ring .timer{flex:none; margin-left:auto; font-size:var(--t-name); color:var(--muted)}
-.ring .msg{display:block; width:100%; font-size:var(--t-head); font-weight:700; line-height:1.4; white-space:normal; word-break:keep-all; overflow-wrap:anywhere}
-.ring .btns{display:flex; justify-content:flex-end; align-items:center; gap:12px}
-.ring .btns button{min-height:52px; font-size:var(--t-name); padding:8px 20px}
-.ring .btns .answer{min-width:140px; font-size:var(--t-button); background:var(--good); border-color:var(--good); color:var(--on-accent)}
+/* ---- 着信の小窓（380×320 前後）: 上から 帯・中央（回線のピル・名前）・上の段「出る」・下の段「切る」。
+   「切る」はいつも下の段＝出た直後に「出る」の場所へ「切る」が来ない（2度押しで切れる事故を防ぐ）。上の段は出た後も空けたまま */
+.ring{height:100%; display:flex; flex-direction:column}
+.ring .mid{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:8px; padding:6px 16px; text-align:center; overflow:hidden}
+/* 回線のピル（電話・LINE 通話）。常に場所を取り、出入りで並びが動かない（終わった時だけ visibility で消す） */
+.ring .apptag{flex:none; display:inline-flex; align-items:center; min-height:26px; padding:0 12px; border:1px solid var(--muted);
+  border-radius:999px; font-size:var(--t-small); font-weight:700; color:var(--fg); background:var(--card)}
+.ring .name{display:block; width:100%; max-width:100%; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  font-size:var(--t-head); font-weight:700; line-height:1.3}
+.ring .msg{display:block; width:100%; font-size:var(--t-name); font-weight:700; line-height:1.4; white-space:normal;
+  word-break:keep-all; overflow-wrap:anywhere}
+.ring .btns{flex:none; display:flex; flex-direction:column; gap:16px; padding:0 16px 16px}
+.ring .btns button{width:100%; padding:8px 16px}
+.ring .btns .answer{height:64px; font-size:var(--t-button); font-weight:700; background:var(--good); border-color:var(--good); color:var(--on-accent)}
 .ring .btns .answer:not(:disabled):active{background:var(--good); border-color:var(--good); filter:brightness(.9)}
-.ring .btns .cut{background:var(--card); border-color:var(--bad-text); color:var(--bad-text)}
-.ring .btns .cut.talk{min-width:140px; font-weight:700}
+.ring .btns .low{height:56px; display:flex; align-items:flex-end}
+.ring .btns .cut{height:48px; font-size:var(--t-name); background:var(--card); border-color:var(--bad-text); color:var(--bad-text)}
+.ring .btns .cut.talk{height:56px; font-size:var(--t-button); font-weight:700; background:var(--bad); border-color:var(--bad); color:var(--on-accent)}
+.ring .btns .cut.talk:not(:disabled):active{background:var(--bad); filter:brightness(.9)}
 @media (hover:hover){
   .ring .btns .answer:not(:disabled):hover{border-color:var(--good); filter:brightness(1.06)}
   .ring .btns .cut:not(:disabled):hover{border-color:var(--bad-text)}
 }
-[hidden]{display:none !important}
-.gone{visibility:hidden}
-.away{display:none}
 
-/* ---- 本体の窓 */
-.main{height:100%; display:flex; flex-direction:column; max-width:680px; margin:0 auto; padding:14px 18px 10px; gap:14px}
-.main > header h1{margin:0; font-size:var(--t-head); font-weight:700}
-.card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px}
-.card-head{font-size:var(--t-name); font-weight:700; margin-bottom:6px}
-.phones{flex:0 1 auto; min-height:0; display:flex; flex-direction:column}
-.list{list-style:none; margin:0; padding:0; overflow:auto; min-height:56px}
-.list li{display:flex; align-items:center; gap:10px; padding:7px 0; border-top:1px solid var(--line)}
+/* ---- 本体の窓: 上に帯・下に中身。日常の窓は 560×720＝縦に積む（接続先の電話・最近の通話・マイクとスピーカー・バージョン）。
+   幅 700 以上は 2 列（左 260＝接続先の電話・マイクとスピーカー・バージョン／右＝最近の通話） */
+.main{height:100%; display:flex; flex-direction:column}
+.main .kit-band{flex:none}
+.body{position:relative; flex:1 1 auto; min-height:0; overflow:auto; padding:16px; display:grid; gap:12px; align-content:start;
+  grid-template-columns:minmax(0, 1fr); grid-template-rows:auto minmax(168px, 1fr) auto auto;
+  grid-template-areas:"phones" "hist" "mic" "foot"}
+.body > h1{position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
+.phones{grid-area:phones}
+.hist{grid-area:hist}
+.test{grid-area:mic}
+.foot{grid-area:foot}
+@media (min-width:700px){
+  .body{grid-template-columns:260px minmax(0, 1fr); grid-template-rows:auto auto minmax(0, 1fr);
+    grid-template-areas:"phones hist" "mic hist" "foot hist"}
+}
+
+.card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px}
+.card-head{display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:28px; margin-bottom:4px}
+.phones .card-head{min-height:44px}
+.card-title{font-size:var(--t-name); font-weight:700}
+.list{list-style:none; margin:0; padding:0}
+.list li{display:flex; align-items:center; gap:10px; min-height:56px; padding:6px 0; border-top:1px solid var(--line)}
 .list li:first-child{border-top:none}
 .list .who{flex:1 1 auto; min-width:0; display:flex; flex-direction:column}
 .list .pname{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--t-name); line-height:1.35}
-.list .added{font-size:var(--t-small); color:var(--muted); line-height:1.35}
-.list .remove{flex:none; min-width:9.5em}
+.list .added{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--t-small); color:var(--muted); line-height:1.35}
+.list .remove{flex:none}
 .empty{color:var(--muted); padding:6px 0}
-.actions{display:flex; justify-content:flex-start; gap:10px; margin-top:10px}
 
-.pair{display:flex; gap:16px; align-items:center; margin-top:10px; padding-top:12px; border-top:1px solid var(--line)}
+.pair{display:flex; gap:16px; align-items:center; margin-top:8px; padding-top:12px; border-top:1px solid var(--line)}
 .pair .qr{flex:none; width:196px; height:196px; background:#fff; border-radius:8px; padding:0}
 .pair .qr svg{display:block; width:100%; height:100%}
-@media (max-width:480px){.pair{gap:12px} .pair .qr{width:164px; height:164px}}
+@media (max-width:480px){.pair{gap:12px} .pair .qr{width:156px; height:156px}}
+@media (min-width:700px){.pair{flex-direction:column; align-items:flex-start; gap:10px} .pair .qr{width:228px; height:228px; max-width:100%}}
 .pair .side{display:flex; flex-direction:column; gap:8px; min-width:0}
 .pair .help{font-size:var(--t-sum)}
 .pair .left{font-size:var(--t-small); color:var(--muted)}
 
-/* 履歴: 窓の高さに収める（中だけ送る）。右＝どうなった（出られなかったは朱） */
-/* 電話の札（［電話を足す］・QR）は縮めない。履歴は残りの高さだけ（flex-basis 0＝中身の多さで電話の札を押さない） */
-.phones{flex-shrink:0}
-.hist{flex:1 1 0; min-height:0; display:flex; flex-direction:column; overflow:hidden}
-.hist .list{flex:1 1 auto; min-height:0}
-.hist .right{flex:none; font-size:var(--t-small); color:var(--muted); text-align:right}
-.hist .right.missed{color:var(--bad-text)}
+/* 最近の通話（Android の履歴と同じ形）: 丸バッジ・1 行目＝名前と時刻・2 行目＝結果と回線。窓の高さに収める（中だけ送る） */
+.hist{display:flex; flex-direction:column; min-height:0; overflow:hidden; container:hist / inline-size}
+.hist .list{flex:0 1 auto; min-height:0; overflow:auto}
+.hist li{min-height:64px; gap:12px}
+.hist .badge{flex:none; width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  background:var(--pad); border:1px solid var(--line); color:var(--muted); font-size:var(--t-name); font-weight:700; line-height:1}
+.hist .badge.ok{color:var(--good)}
+.hist .badge.missed{color:var(--bad-text); border-color:var(--bad-text)}
+.hist .rows{flex:1 1 auto; min-width:0; display:flex; flex-direction:column}
+.hist .l1, .hist .l2{display:flex; align-items:baseline; justify-content:space-between; gap:10px; min-width:0}
+.hist .l1 .pname{flex:1 1 auto; min-width:0}
+.hist .time, .hist .line{font-size:var(--t-small); color:var(--muted); line-height:1.4}
+.hist .time{flex:none}
+.hist .res{flex:0 0 auto; max-width:100%; white-space:nowrap; font-size:var(--t-small); color:var(--muted); line-height:1.4}
+.hist .res.missed{color:var(--bad-text); font-weight:700}
+.hist .line{flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+/* 履歴の幅が狭い時（380 の窓・700 前後の 2 列）は、結果の字を折り返して全部見せ、回線（電話の名前）を短くする */
+@container hist (max-width:470px){
+  .hist .l2{align-items:flex-start}
+  .hist .res{flex:1 1 0; min-width:0; white-space:normal}
+  .hist .line{max-width:42%}
+}
 
-.test .row{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
-.meter{flex:1 1 140px; height:12px; min-width:120px; border-radius:6px; background:var(--pad); border:1px solid var(--line); overflow:hidden}
+/* マイクとスピーカー: 狭い列（左 260）は ［試す］を 1 段・メーターと［試しの音］を次の段／広い時は 1 段に並べる（日常の窓を縦に伸ばさない） */
+.test{container:test / inline-size}
+.test .row{display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; margin-top:6px}
+.test #mic{flex:1 1 100%}
+.test #beep{flex:none}
+@container test (min-width:440px){ .test #mic{flex:0 0 auto} }
+.meter{flex:1 1 100px; height:12px; min-width:80px; border-radius:6px; background:var(--pad); border:1px solid var(--line); overflow:hidden}
 .meter i{display:block; height:100%; width:0; background:var(--good); transition:width .08s linear}
-.test .hint{font-size:var(--t-small); color:var(--muted); margin-top:6px; min-height:1.5em}
+.test .hint{font-size:var(--t-small); color:var(--muted); margin-top:6px}
+.test .hint:empty{display:none}
 
-.foot{flex:none; margin-top:auto; display:flex; flex-wrap:wrap; justify-content:center; column-gap:14px;
-  font-size:var(--t-small); color:var(--muted); padding:2px 0 4px}
+.foot{display:flex; flex-direction:column; gap:2px; font-size:var(--t-small); color:var(--muted); padding:2px 4px}
 .foot span{white-space:nowrap}
+@media (max-width:699px){.foot{flex-direction:row; flex-wrap:wrap; column-gap:14px}}

@@ -1670,6 +1670,114 @@ class AskPageTest(ServerBase):
         self.assertTrue(wait_for(lambda: self.srv.seen > t0))
 
 
+class StatusTest(ServerBase):
+    """窓の帯の材料 status＝{t, kind, hint, phones, net}。中身はトレイの印と同じ判定（tray.view）。
+    頁がつないだ直後と、変わった時（電話の数・着信の様子・網）にだけ送る。通話の state は今までどおり。"""
+
+    @staticmethod
+    def is_status(**kw):
+        return lambda m: m.get("t") == "status" and all(m.get(k) == v for k, v in kw.items())
+
+    def statuses(self, page):
+        with page.lock:
+            return [m for m in page.msgs if m.get("t") == "status"]
+
+    def test_sent_right_after_connect_with_same_judgement_as_tray(self):
+        import tray
+        main = self.page("main")
+        m = main.wait(self.is_status())
+        self.assertEqual(sorted(m), ["hint", "kind", "net", "phones", "t"])
+        self.assertEqual((m["kind"], m["phones"], m["net"]), ("nophone", 0, True))
+        self.assertEqual((m["kind"], m["hint"]), tray.view({"call": None, "phones": 0, "net": True}, cb.APP))
+        # 順は hello → state → status → devices（今までの送りに足しただけ・state は変えない）
+        with main.lock:
+            order = [x["t"] for x in main.msgs]
+        self.assertEqual(order[:4], ["hello", "state", "status", "devices"])
+        self.assertEqual(main.wait(lambda x: x.get("t") == "state"), {"t": "state", "st": "idle"})
+        ring = self.page("ring")   # 小窓にも送る
+        ring.wait(self.is_status(kind="nophone"))
+
+    def test_follows_phones_call_and_net(self):
+        main = self.page("main")
+        main.wait(self.is_status(kind="nophone"))
+        a, pmain = self.pair("TEL-A")
+        m = main.wait(self.is_status(kind="idle", phones=1))
+        self.assertIn("待ち受け中", m["hint"])
+        n = len(self.statuses(main))
+        self.srv.push_status()   # 変わっていなければ送り直さない
+        time.sleep(0.2)
+        self.assertEqual(len(self.statuses(main)), n)
+        # 網の外（トレイが調べた結果を受け手へ渡す）
+        self.srv.net_ok = False
+        self.srv.push_status()
+        m = main.wait(self.is_status(kind="offline", net=False))
+        self.assertIn("電話から届きません", m["hint"])
+        self.srv.net_ok = True
+        self.srv.push_status()
+        self.assertTrue(wait_for(lambda: self.statuses(main)[-1]["kind"] == "idle"))   # 最後に届いた物が「待ち受け中」へ戻った
+        # 着信 → 通話中 → 終わり
+        ph = self.hello(a["dev"], a["token"])
+        ph.send({"t": "ring", "call": "c1", "name": "山田さん"})
+        m = main.wait(self.is_status(kind="ringing"))
+        self.assertIn("山田さん", m["hint"])
+        main.wait(lambda m: m.get("t") == "state" and m.get("st") == "ringing")   # 通話の state も今までどおり届く
+        # 電話を削除（頁から remove）→ 数が減って「電話なし」へ
+        ph.send({"t": "ended", "call": "c1", "why": "end"})
+        main.wait(self.is_status(kind="idle", phones=1))
+        main.send_json({"t": "remove", "id": a["dev"]})
+        main.wait(self.is_status(kind="nophone", phones=0))
+
+    def test_status_failure_does_not_stop_ring(self):
+        """status の組み立てが例外を出しても、着信の小窓は開き state は送られる（通話の道を止めない）。"""
+        a, main = self.pair("TEL-A")
+        ph = self.hello(a["dev"], a["token"])
+        page = self.page("ring")
+        page.state("idle")
+
+        def boom():
+            raise RuntimeError("status 失敗")
+        self.srv.status_msg = boom
+        ph.send({"t": "ring", "call": "c1", "name": "山田さん"})
+        page.state("ringing")
+        self.assertIn("ring", self.win.calls)   # 小窓が開く
+        self.assertTrue(self.sound.on)
+        page.send_json({"t": "answer"})
+        self.assertEqual(ph.json(), {"t": "answer"})
+        page.state("answering")
+        ph.send({"t": "active", "call": "c1"})
+        page.state("active")
+        # 頁がつながる時の status も失敗で止まらない（hello・state・devices は届く）
+        main2 = self.page("main")
+        main2.wait(lambda m: m.get("t") == "history")
+
+    def test_tray_check_net_pushes_to_page(self):
+        import tray
+        main = self.page("main")
+        main.wait(self.is_status(kind="nophone"))
+        self.srv.devices.add("TEL-A")
+        self.srv.addrs = []   # 許した網のアドレスが無い＝電話から届かない
+        t = tray.Tray(self.srv, types.SimpleNamespace(), cb.APP, net_thread=False)
+        t.check_net()
+        self.assertFalse(self.srv.net_ok)
+        main.wait(self.is_status(kind="offline", phones=1, net=False))
+
+
+class WindowSizeTest(unittest.TestCase):
+    def test_ring_window_is_tall_enough_for_two_button_rows(self):
+        """着信の小窓の大きさ（帯・回線のピル・名前・「出る」64・「切る」56 が収まる）。本体の窓は日常の 560×720。"""
+        seen = []
+        old = cb.work_area
+        cb.work_area = lambda: (0, 0, 1920, 1040)
+        self.addCleanup(setattr, cb, "work_area", old)
+        srv = types.SimpleNamespace(call=None, has_ws=lambda k: False, ask_page=lambda w: None)
+        w = cb.Windows(srv)
+        w._launch = lambda path, ww, hh, x, y: seen.append((path, ww, hh))
+        w._wait = lambda *a, **k: None
+        w.ring()
+        w.main()
+        self.assertEqual(seen, [("ring", 380, 320), ("main", 560, 720)])
+
+
 class SecondInstanceTest(ServerBase):
     """二重に起きない・止めてから起こす。"""
 
@@ -1809,6 +1917,83 @@ class InstallTest(unittest.TestCase):
         self.assertEqual(b["name"], "電話つなぎ")
         self.assertIn("ValueError", b["error"])
         cb.brand.check_glyph(b["glyph"])
+
+    def test_code_stamp(self):
+        d = tempfile.mkdtemp(dir=TMP_ROOT)
+        self.addCleanup(shutil.rmtree, d, True)
+        pc = os.path.join(d, "pc")
+        os.makedirs(pc)
+
+        def put(name, text):
+            with open(os.path.join(d, name), "w") as f:
+                f.write(text)
+        put("pc/a.py", "x = 1")
+        self.assertIsNone(cb.code_stamp(pc))             # brand.json が読めない＝分からない（新しい版とは見ない）
+        put("brand.json", "{}")
+        s0 = cb.code_stamp(pc)
+        put("pc/test_a.py", "t = 1")
+        self.assertEqual(cb.code_stamp(pc), s0)          # 試験のファイルは見ない
+        put("brand.json", "{ }")
+        s1 = cb.code_stamp(pc)
+        self.assertNotEqual(s1, s0)
+        put("pc/a.py", "x = 2")
+        self.assertNotEqual(cb.code_stamp(pc), s1)
+
+    def test_code_loads(self):
+        self.assertTrue(cb.code_loads())
+        d = tempfile.mkdtemp(dir=TMP_ROOT)
+        self.addCleanup(shutil.rmtree, d, True)
+        with open(os.path.join(d, "callbridge_pc.py"), "w") as f:
+            f.write("import no_such_part_xyz")           # 字は正しいが部品が無い
+        self.assertFalse(cb.code_loads(d))
+
+    def test_code_watch(self):
+        st = {"stamp": "A", "busy": False, "loads": True, "stop": False, "settled": None}
+        logs, spawned = [], []
+
+        def settle():
+            if st["settled"]:
+                st["stamp"] = st["settled"]
+        w = cb.CodeWatch(logs.append, stamp=lambda: st["stamp"], loads=lambda: st["loads"], busy=lambda: st["busy"],
+                         spawn=lambda: spawned.append(st["stamp"]), stopping=lambda: st["stop"], settle=settle)
+        self.assertFalse(w.check())                      # 変わっていない
+        st["stamp"] = None
+        self.assertFalse(w.check())                      # 読めない間は何もしない
+        st.update(stamp="B", settled="C")
+        self.assertFalse(w.check())                      # 取り込みの途中（待つ間に変わった）
+        st.update(settled=None, busy=True)
+        self.assertFalse(w.check())                      # 通話中
+        st.update(busy=False, stop=True)
+        self.assertFalse(w.check())                      # 手で終わる途中
+        st.update(stop=False, loads=False)
+        self.assertFalse(w.check())
+        self.assertFalse(w.check())                      # 読み込めない版（記録は1回だけ）
+        self.assertEqual(spawned, [])
+        self.assertEqual(sum("読み込めません" in l for l in logs), 1)
+        st["loads"] = True
+        self.assertTrue(w.check())
+        self.assertTrue(w.check())                       # 断られて生き残っていたら次もまた打つ
+        self.assertEqual(spawned, ["C", "C"])
+
+    def test_net_warnings_japanese_alias_and_stale_wifi(self):
+        def warn(text):
+            return cb.net_warnings(runner=lambda cmd, timeout=30, input=None: (0, text))
+        # 出力は UTF-8 で受ける（口の名前が日本語でも化けない）・住所の状態も読む
+        self.assertIn("[Console]::OutputEncoding=[Text.Encoding]::UTF8", cb.PS_NET)
+        self.assertIn("$_.AddressState", cb.PS_NET)
+        # 2026-12-18 に起きた形: Wi-Fi の子機が「イーサネット」の名前で Private・切れた Wi-Fi の口に古い住所が Deprecated で残る
+        self.assertEqual(warn("172.16.10.101|イーサネット|Private|Preferred\n"
+                              "172.16.10.26|Wi-Fi||Deprecated\n"
+                              "100.64.0.51|Tailscale|Private|Preferred\n"
+                              "169.254.9.91|Wi-Fi 2||Tentative\n"), [])
+        # 口の名前が日本語で Public なら、その名前のまま知らせる
+        w = warn("172.16.10.101|イーサネット|Public|Preferred\n172.16.10.26|Wi-Fi||Deprecated\n")
+        self.assertEqual(len(w), 1)
+        self.assertIn("イーサネット（172.16.10.101）", w[0])
+        # 使っている住所で網の種類が読めない時は今までどおり「不明」
+        self.assertIn("不明", warn("172.16.10.101|イーサネット||Preferred\n")[0])
+        # 3つ区切り（前の形）もそのまま読む
+        self.assertEqual(len(warn("172.16.10.101|イーサネット|Public\n")), 1)
 
     @unittest.skipUnless(os.name == "nt", "pythonw.exe の道の形は Windows だけ")
     def test_dry_run(self):

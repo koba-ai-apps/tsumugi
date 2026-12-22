@@ -16,3 +16,38 @@ button:not(:disabled):active, .kit-press:active{transform:scale(0.95)}
 
 /* 2回押しの構え（「もう一度押すと…」）: 強めの字で目立たせる */
 .kit-armed{color:var(--bad-text, var(--bad, #9e1f2a)) !important; border-color:var(--bad, #9e1f2a) !important}
+
+/* 状態の帯（2026-12-18 つむぎの画面刷新・段 A）＝画面の上端の細い 1 本。値は android-common の StatusBand.java・Tokens.Dims と同じ
+   （高さ 44・ピル 28・点 8・左右 16・下に 1px の線）。色は ud.css の変数だけ。強さは data-level="calm|muted|ring|talk|warn|bad"。
+   使い方: <div class="kit-band" data-level="calm" role="status"><span class="kit-band-pill">待ち受け中</span><span class="kit-band-msg">…</span></div>
+   押せる時だけ <button class="kit-band" …> にして末尾へ <span class="kit-band-go" aria-hidden="true">›</span> を足す（押せない時は › を出さない）。
+   塗りの上の字は白（--band-on＝Tokens.ON_STATUS）。白が 4.5 に届かない組は「pad の地＋control-line の枠＋字の役の色」に落とす＝
+   UD の暗い画面の注意だけ（Android は BandLook が Tokens.contrast で決める・StatusBandTest が同じ結果か確かめる）。
+   --band-good-text は Tokens の goodText（ud.css に --good-text が無いため値をここに持つ・StatusBandTest が UD と同じ値か照らす）。 */
+.kit-band{--band-on:#ffffff; --band-good-text:var(--good-text,#1b6026);
+  --band-warn-bg:var(--warn); --band-warn-fg:var(--band-on); --band-warn-bd:transparent;
+  display:flex; align-items:center; gap:10px; box-sizing:border-box; width:100%; min-height:44px; margin:0; padding:0 16px;
+  border:0; border-bottom:1px solid var(--line); border-radius:0; background:var(--pad); color:var(--muted);
+  font:inherit; font-size:14px; text-align:left; text-decoration:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .kit-band{--band-good-text:#6bcb77;
+  --band-warn-bg:transparent; --band-warn-fg:var(--warn); --band-warn-bd:var(--control-line,#828794)}}
+:root[data-theme="dark"] .kit-band{--band-good-text:#6bcb77;
+  --band-warn-bg:transparent; --band-warn-fg:var(--warn); --band-warn-bd:var(--control-line,#828794)}
+.kit-band-pill{display:inline-flex; align-items:center; gap:6px; flex:none; box-sizing:border-box; min-height:28px; padding:0 10.5px;
+  border:1.5px solid transparent; border-radius:999px; font-weight:700; white-space:nowrap; line-height:1.2}
+.kit-band-pill::before{content:""; display:none; flex:none; width:8px; height:8px; border-radius:50%; background:currentColor}
+.kit-band[data-level="calm"] .kit-band-pill, .kit-band[data-level="muted"] .kit-band-pill{padding:0; border-width:0}
+.kit-band[data-level="calm"] .kit-band-pill::before, .kit-band[data-level="muted"] .kit-band-pill::before{display:block}
+.kit-band[data-level="calm"] .kit-band-pill{color:var(--band-good-text)}
+.kit-band[data-level="muted"] .kit-band-pill{color:var(--muted)}
+.kit-band[data-level="ring"] .kit-band-pill{background:var(--accent); color:var(--band-on)}
+.kit-band[data-level="talk"] .kit-band-pill{background:var(--good); color:var(--band-on)}
+.kit-band[data-level="warn"] .kit-band-pill{background:var(--band-warn-bg); color:var(--band-warn-fg); border-color:var(--band-warn-bd)}
+.kit-band[data-level="bad"] .kit-band-pill{background:var(--bad); color:var(--band-on)}
+.kit-band-msg{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted)}
+.kit-band-go{flex:none; margin-left:-2px; color:var(--muted); font-weight:700}
+button.kit-band, a.kit-band, .kit-band[role="button"]{cursor:pointer; transition:transform .06s ease-out}
+.kit-band[role="button"]:active{transform:scale(0.95)}
+button.kit-band:not(:disabled):active, a.kit-band:active, .kit-band[role="button"]:active{background:var(--pressed)}
+@media (pointer: coarse){.kit-band{min-height:44px}}
+@media (prefers-reduced-motion: reduce){button.kit-band, a.kit-band, .kit-band[role="button"]{transition:none}}

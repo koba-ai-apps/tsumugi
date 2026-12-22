@@ -10,44 +10,53 @@
 <link rel="stylesheet" href="kit.css?k=__K__">
 <link rel="stylesheet" href="app.css?k=__K__">
 </head>
-<body>
+<body data-app="電話つなぎ">
 <div class="main">
-  <header><h1>電話つなぎ</h1></header>
+  <!-- 状態の帯（kit.css の .kit-band）。中身は main.js が status で描く。届くまでは「接続を確認中」 -->
+  <div class="kit-band" id="band" data-level="muted" role="status" aria-label="状態: 接続を確認中">
+    <span class="kit-band-pill" id="bandPill">接続を確認中</span>
+    <span class="kit-band-msg" id="bandMsg"></span>
+    <span class="kit-band-go" id="bandGo" aria-hidden="true" hidden>›</span>
+  </div>
 
-  <section class="card phones">
-    <div class="card-head">繋いだ電話</div>
-    <ul class="list" id="list"></ul>
-    <div class="empty" id="empty" hidden>まだありません。「電話を足す」から繋いでください</div>
-    <div class="actions">
-      <button type="button" class="primary" id="add">電話を足す</button>
-    </div>
-    <div class="pair" id="pair" hidden>
-      <div class="qr" id="qr"></div>
-      <div class="side">
-        <div class="help">電話の「電話つなぎ」で読み取ってください</div>
-        <div class="left num" id="left">残り 5:00</div>
-        <div><button type="button" class="small quiet" id="pairStop">やめる</button></div>
+  <div class="body">
+    <h1>電話つなぎ</h1>
+
+    <section class="card phones">
+      <div class="card-head">
+        <span class="card-title">接続先の電話</span>
+        <button type="button" class="primary" id="add">電話を追加</button>
       </div>
-    </div>
-  </section>
+      <ul class="list" id="list"></ul>
+      <div class="empty" id="empty" hidden>まだありません。「電話を追加」から接続してください</div>
+      <div class="pair" id="pair" hidden>
+        <div class="qr" id="qr"></div>
+        <div class="side">
+          <div class="help">電話の「電話つなぎ」で読み取ってください</div>
+          <div class="left num" id="left">残り 5:00</div>
+          <div><button type="button" class="quiet" id="pairStop">やめる</button></div>
+        </div>
+      </div>
+    </section>
 
-  <section class="card hist">
-    <div class="card-head">履歴</div>
-    <ul class="list" id="hist"></ul>
-    <div class="empty" id="histEmpty">まだありません</div>
-  </section>
+    <section class="card hist">
+      <div class="card-head"><span class="card-title">最近の通話</span></div>
+      <ul class="list" id="hist"></ul>
+      <div class="empty" id="histEmpty">まだありません</div>
+    </section>
 
-  <section class="card test">
-    <div class="card-head">マイクとスピーカー</div>
-    <div class="row">
-      <button type="button" id="mic">マイクとスピーカーを試す</button>
-      <div class="meter" id="meter" aria-label="マイクの大きさ"><i id="level"></i></div>
-      <button type="button" id="beep" disabled>試しの音</button>
-    </div>
-    <div class="hint" id="hint"></div>
-  </section>
+    <section class="card test">
+      <div class="card-head"><span class="card-title">マイクとスピーカー</span></div>
+      <div class="row">
+        <button type="button" id="mic">マイクとスピーカーを試す</button>
+        <div class="meter" id="meter" role="img" aria-label="マイクの音量"><i id="level"></i></div>
+        <button type="button" id="beep" disabled>試しの音</button>
+      </div>
+      <div class="hint" id="hint"></div>
+    </section>
 
-  <footer class="foot num" id="foot">版 __VERSION__</footer>
+    <footer class="foot num" id="foot">バージョン __VERSION__</footer>
+  </div>
 </div>
 <script src="kit.js?k=__K__"></script>
 <script src="common.js?k=__K__"></script>

@@ -22,7 +22,6 @@
     <string name="m_settings_close">設定を閉じる</string>
     <string name="m_none_yet">まだありません</string>
     <string name="m_sep">・</string>
-    <string name="m_when_line">%1$s・%2$s</string>
     <string name="m_added">%1$s を追加しました</string>
     <string name="m_adding">%1$s を追加しています…</string>
     <string name="m_add_failed">追加できませんでした</string>
@@ -37,38 +36,14 @@
     <string name="m_tab_now">（現在）</string>
 
     <!-- 親機の札 -->
-    <string name="m_parent_self">この端末（親機）</string>
-    <string name="m_parent_power">電池 %1$s・電波 %2$s</string>
-    <string name="m_parent_none">親機に未接続です</string>
     <string name="m_parent_many">%1$s ほか %2$d 台</string>
-    <string name="m_parent_off">この端末で受信: オフ</string>
-    <string name="m_parent_on">この端末で受信: オン</string>
-    <string name="m_signal_strong">強い</string>
-    <string name="m_signal_good">普通</string>
-    <string name="m_signal_weak">弱い</string>
-    <string name="m_signal_none">なし</string>
 
     <!-- 受けるの切り替え・つながりの様子 -->
     <string name="m_recv_switch">この端末で受信</string>
-    <string name="m_recv_up">接続中（着信時にこの端末も鳴ります）</string>
-    <string name="m_recv_direct">直接待機中（中継なし・着信時に鳴ります）</string>
-    <string name="m_recv_wait">Wi-Fi 待機中（許可したネットワークで待機します）</string>
-    <string name="m_recv_down">未接続（自動で再接続します）</string>
-    <string name="m_recv_off_hint">オンにすると、親機への着信時にこの端末でも鳴ります</string>
-    <string name="m_ready_battery_one">電池の最適化が有効のため待機が停止する場合があります（準備が残り %1$d 件）›</string>
-    <string name="m_ready_battery_other">電池の最適化が有効のため待機が停止する場合があります（準備が残り %1$d 件）›</string>
-    <string name="m_ready_left_one">準備が残り %1$d 件あります ›</string>
-    <string name="m_ready_left_other">準備が残り %1$d 件あります ›</string>
-    <string name="m_ready_no_line">親機と未連携です（設定から追加）›</string>
     <string name="m_ring_off">着信しない</string>
     <string name="m_battery_cant_open">電池の最適化画面を開けません。Android の設定 › アプリ › %1$s › バッテリー から制限を解除してください</string>
 
     <!-- 回線の様子（回線役） -->
-    <string name="m_state_no_targets">接続先を追加すると、着信がそこでも鳴ります</string>
-    <string name="m_state_away_one">外出中です（許可したネットワーク外）。着信は %1$d 台で鳴ります</string>
-    <string name="m_state_away_other">外出中です（許可したネットワーク外）。着信は %1$d 台で鳴ります</string>
-    <string name="m_state_ready_one">準備完了です。着信が %1$d 台で鳴ります</string>
-    <string name="m_state_ready_other">準備完了です。着信が %1$d 台で鳴ります</string>
     <string name="m_autostart_cant_open">設定ページを開けません。設定 › アプリ › %1$s › 自動起動 をオンにしてください</string>
     <string name="m_setup_card">初期設定</string>
     <string name="m_shizuku_missing">Shizuku がインストールされていません</string>
@@ -81,7 +56,6 @@
     <string name="m_targets">接続先</string>
     <string name="m_targets_none">まだありません。追加は ⚙ ›「接続先」›「＋ QR で追加」から行えます</string>
     <string name="m_calls">最近の通話</string>
-    <string name="m_history">履歴</string>
     <string name="m_reach_ok">接続中</string>
     <string name="m_reach_far">中継に未到達</string>
     <string name="m_reach_via_relay">中継可</string>
@@ -348,7 +322,6 @@
     <string name="r_close">閉じる</string>
     <string name="r_decline">切る</string>
     <string name="r_hang_up">切る</string>
-    <string name="r_left_toll">%1$s・%2$s</string>
     <string name="r_speaker">スピーカー</string>
     <string name="r_mute">ミュート</string>
     <!-- 着信の終わり・困りごと（Call・TalkService） -->
@@ -688,4 +661,58 @@
     <string name="v_note_hush_fail">%1$s の通話を回線の電話で切ってください（つむぎから切れませんでした・相手には無音が流れています）</string>
     <string name="v_note_link_fail">%1$s の通話を回線の電話で切ってください（受け手との接続が切れ、つむぎから切れませんでした・相手には無音が流れています）</string>
     <string name="v_note_link_cut">%1$s の通話を切りました（受け手との接続が切れて戻らなかったため）</string>
+
+    <!-- ==== 2026-12-18 つむぎの画面刷新（状態の帯・操作バー・設定の目次・着信の画面） ==== -->
+    <string name="m_band_speak">状態:</string>
+    <string name="m_head_parent_title">%1$s（親機）</string>
+    <string name="m_targets_n_one">接続先（%1$d 台）</string>
+    <string name="m_targets_n_other">接続先（%1$d 台）</string>
+    <string name="m_reach_checking">確認中</string>
+    <string name="m_bar_on">着信時に鳴ります</string>
+    <string name="m_bar_off">オフ（この端末では鳴りません）</string>
+    <string name="m_set_sec_recv">受信と接続</string>
+    <string name="m_set_recv_sub">着信時にこの端末も鳴らします</string>
+    <string name="m_grp_name">表示名</string>
+    <string name="m_grp_ready">受信の準備</string>
+    <string name="m_grp_parent">接続先の親機</string>
+    <string name="m_set_ready_left_one">残り %1$d 件</string>
+    <string name="m_set_ready_left_other">残り %1$d 件</string>
+    <string name="m_set_sum_parent">%1$s・%2$s</string>
+    <string name="m_band_setup">初期設定中</string>
+    <string name="m_band_no_shizuku">Shizuku が停止中</string>
+    <string name="m_band_no_grant">Shizuku の許可待ち</string>
+    <string name="m_band_no_phone">電話の権限なし</string>
+    <string name="m_band_see_card">下のカードから設定できます</string>
+    <string name="m_band_no_targets">接続先なし</string>
+    <string name="m_band_add_in_settings">設定から追加</string>
+    <string name="m_band_away">外出中</string>
+    <string name="m_band_away_n_one">着信は %1$d 台で鳴ります</string>
+    <string name="m_band_away_n_other">着信は %1$d 台で鳴ります</string>
+    <string name="m_band_partial">%1$d 台接続・%2$d 台未到達</string>
+    <string name="m_band_line_ready_one">%1$d 台で鳴ります</string>
+    <string name="m_band_line_ready_other">%1$d 台で鳴ります</string>
+    <string name="m_band_power">電池 %1$s</string>
+    <string name="m_band_off">受信オフ</string>
+    <string name="m_band_off_hint">この端末では鳴りません</string>
+    <string name="m_band_unpaired">親機と未連携</string>
+    <string name="m_band_ready_left_one">準備が残り %1$d 件</string>
+    <string name="m_band_ready_left_other">準備が残り %1$d 件</string>
+    <string name="m_band_battery">電池の最適化で止まる場合があります</string>
+    <string name="m_band_standby">待ち受け中</string>
+    <string name="m_band_via">%1$sと接続中</string>
+    <string name="m_band_direct">%1$sと直接接続</string>
+    <string name="m_band_wifi_wait">Wi-Fi 待機中</string>
+    <string name="m_band_down">未接続</string>
+    <string name="m_band_down_hint">自動で再接続します</string>
+    <string name="r_band_speak">状態:</string>
+    <string name="r_band_ended">通話終了</string>
+    <string name="r_band_missed">不在着信</string>
+    <string name="r_band_rejoin">つなぎ直しています</string>
+    <string name="r_band_ringing">着信中</string>
+    <string name="r_band_from">%1$sから</string>
+    <string name="r_band_dialing">発信中</string>
+    <string name="r_band_talking">通話中</string>
+    <string name="r_band_talking_time">通話中 %1$s</string>
+    <string name="r_kind_app">%1$s 通話</string>
+    <string name="r_kind_phone">電話</string>
 </resources>

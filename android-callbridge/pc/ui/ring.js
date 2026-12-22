@@ -1,14 +1,37 @@
-/* 着信の小窓。鳴った時に Python が起こす（画面の右下）。「出る」で音を始め、終わったら終了文を出して自分で閉じる（短い文は 2.5 秒・長い案内は 6 秒）。 */
+/* 着信の小窓。鳴った時に Python が起こす（画面の右下）。「出る」で音を始め、終わったら終了文を出して自分で閉じる（短い文は 2.5 秒・長い案内は 6 秒）。
+   形（0.3.0）: 上に状態の帯・中央に回線のピルと名前・上の段「出る」・下の段「切る」。「切る」はいつも下の段（出た後も「出る」の場所へ寄せない）。 */
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var st = "idle", name = "", app = "", away = false, base = 0, timerId = 0, closeId = 0, talk = null;
 
   var link = CB.connect("ring", {
-    json: function (m) { if (m.t === "state") onState(m); },
+    json: function (m) { if (m.t === "state") onState(m); else if (m.t === "status") onStatus(m); },
     binary: function (b) { if (talk && st === "active") talk.play(b); },
     close: function () { if (!done(st)) finish("切れました"); }
   });
+
+  function onStatus(m) {
+    // 受け手の判定（トレイの印と同じ）。帯の読み上げ・マウスを乗せた時の一言に使う。帯の強さは通話の様子（state）で決める
+    $("band").title = m.hint || "";
+  }
+
+  // 帯を描く（level＝calm|muted|ring|talk|warn|bad）。読み上げの名前は「状態: <ピル>、<一言>」。
+  // clock（通話の経過 " 01:24"）は見せるだけ＝aria-hidden の別の字へ入れ、読み上げの名前と帯（role=status）の読み上げには入れない（毎秒読み上げさせない）
+  function band(level, pill, msg, clock) {
+    $("band").setAttribute("data-level", level);
+    var p = $("bandPill");
+    p.textContent = pill;
+    if (clock) {
+      var c = document.createElement("span");
+      c.className = "clock";
+      c.setAttribute("aria-hidden", "true");
+      c.textContent = clock;
+      p.appendChild(c);
+    }
+    $("bandMsg").textContent = msg;
+    $("band").setAttribute("aria-label", "状態: " + pill + (msg ? "、" + msg : ""));
+  }
 
   function done(s) { return s === "ended" || s === "taken" || s === "lost" || s === "closed"; }
 
@@ -41,45 +64,49 @@
 
   function draw() {
     var talking = st === "active" || st === "hanging";
-    $("meta").hidden = false;
-    $("btns").hidden = false;
-    $("label").hidden = talking;
-    $("apptag").hidden = app !== "line";
+    var ending = st === "rejecting" || st === "hanging";
+    $("btns").classList.remove("gone");
+    $("apptag").classList.remove("gone");
+    $("apptag").textContent = app === "line" ? "LINE 通話" : "電話";
     $("name").textContent = name;
+    $("name").title = name;   // 長くて …（末尾を省略）になった時に全部が読める
     $("name").className = "name";
-    $("rest").hidden = !talking;
-    $("rest").textContent = away ? "・つなぎ直しています…" : "と通話中";
-    $("timer").hidden = !talking;
-    $("answer").classList.toggle("gone", false);
-    $("answer").classList.toggle("away", st !== "ringing" && st !== "answering");   // 話している間は「切る」が「出る」の場所へ
+    // 上の段（出る）は鳴っている間だけ。出た後は場所を空けたまま（visibility）。下の段（切る）はいつも同じ場所
+    $("answer").classList.toggle("gone", st !== "ringing");
     $("answer").disabled = st !== "ringing";
-    $("cut").classList.toggle("gone", false);
-    $("cut").disabled = st === "rejecting" || st === "hanging";
+    $("cut").classList.remove("gone");
+    $("cut").disabled = ending;
     $("cut").classList.toggle("talk", st === "answering" || talking);
-    $("cut").classList.toggle("quiet", !(st === "answering" || talking));
     clearInterval(timerId);
-    if (talking) {
+    if (ending) band("muted", "切っています", "");
+    else if (st === "ringing") band("ring", "着信中", "接続先の電話から");
+    else if (away) band("warn", "つなぎ直しています", "");
+    else if (st === "answering") band("talk", "接続中", "接続先の電話");
+    else {
       tick();
       timerId = setInterval(tick, 500);
     }
   }
 
-  function tick() { $("timer").textContent = CB.mmss((Date.now() - base) / 1000); }
+  function tick() {
+    var t = " " + CB.mmss((Date.now() - base) / 1000);
+    var c = $("band").getAttribute("data-level") === "talk" ? $("bandPill").querySelector(".clock") : null;
+    if (c) c.textContent = t;   // 秒だけ替わる時は見える字だけ（帯の読み上げは替えない）
+    else band("talk", "通話中", "接続先の電話", t);
+  }
 
   function finish(text) {
     st = "closed";
     clearInterval(timerId);
     if (talk) { talk.stop(); talk = null; }
-    $("meta").hidden = true;
-    $("label").hidden = true;
-    $("apptag").hidden = true;
-    $("rest").hidden = true;
-    $("timer").hidden = true;
+    band("muted", "通話終了", "");
+    $("apptag").classList.add("gone");   // 場所は空けたまま（見えないだけ）
     $("name").textContent = text;
+    $("name").removeAttribute("title");
     $("name").className = "msg";
     $("answer").classList.add("gone");
     $("cut").classList.add("gone");
-    $("btns").hidden = true;
+    $("btns").classList.add("gone");
     clearTimeout(closeId);
     // 長い案内（15 文字超＝f7video・f7cut・f7ring 等）は読み切れるよう 6 秒、短い終了文は 2.5 秒
     closeId = setTimeout(function () { window.close(); }, text.length > 14 ? 6000 : 2500);

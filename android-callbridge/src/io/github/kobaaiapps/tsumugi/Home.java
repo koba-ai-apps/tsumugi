@@ -51,6 +51,8 @@ final class Home {
     private final Map<String, LinearLayout> tabBodies = new HashMap<>();
     private final Map<String, TextView> navBtns = new HashMap<>();
     private final LinearLayout nav;
+    private final LinearLayout bottomBox;
+    private Runnable onBottom;
     private final Button fab;
     private LinearLayout body;
     private String tab = Layouts.T_HISTORY;
@@ -93,33 +95,33 @@ final class Home {
             tabBodies.put(Layouts.T_HISTORY, body);
             col.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
         }
-        // 下の帯（nav）
-        if (!layout.bottom.isEmpty()) {
-            nav = new LinearLayout(a);
-            nav.setOrientation(LinearLayout.HORIZONTAL);
-            nav.setBackgroundColor(PANEL);
-            nav.setElevation(dp(2));
-            for (final String t : Layouts.TABS) {
-                TextView b = new TextView(a);
-                b.setGravity(Gravity.CENTER);
-                b.setTextSize(T_SMALL);
-                if (Style.regular() != null) b.setTypeface(Style.regular());
-                b.setText(a.getString(t.equals(Layouts.T_HISTORY) ? R.string.m_tab_history : t.equals(Layouts.T_DIAL) ? R.string.m_tab_dial : R.string.m_tab_links));
-                b.setSingleLine(true);
-                b.setEllipsize(TextUtils.TruncateAt.END);
-                b.setBackground(Press.bg(0, 0, PRESSED, 0, dp(RADIUS), 0));
-                b.setOnClickListener(new View.OnClickListener() {
-                    public void onClick(View v) {
-                        if (Home.this.parts.tabAllowed(t)) showTab(t);
-                    }
-                });
-                Press.on(b);
-                nav.addView(b, new LinearLayout.LayoutParams(0, -1, 1));
-                navBtns.put(t, b);
+        // 下の物（2026-12-18・計画 7.1）: bottom の並び＝操作バー（recv_switch）が先・下の帯（nav）が後。縦に重ねて 1 つの箱（bottomBox）に入れる
+        LinearLayout bb = null;
+        LinearLayout navBox = null;
+        for (Layouts.Item it : layout.bottom) {
+            if (bb == null) {
+                bb = new LinearLayout(a);
+                bb.setOrientation(LinearLayout.VERTICAL);
             }
-            col.addView(nav, new LinearLayout.LayoutParams(-1, dp(NAV_H)));
-        } else {
-            nav = null;
+            if (Layouts.P_NAV.equals(it.part)) {
+                navBox = buildNav();
+                bb.addView(navBox, new LinearLayout.LayoutParams(-1, dp(NAV_H)));
+            } else {
+                View v = parts.make(it, false);   // 操作バー（役に合わなければ null）
+                if (v != null) bb.addView(v, new LinearLayout.LayoutParams(-1, -2));
+            }
+        }
+        nav = navBox;
+        bottomBox = bb != null && bb.getChildCount() > 0 ? bb : null;
+        if (bottomBox != null) {
+            bottomBox.setBackgroundColor(PANEL);
+            bottomBox.setElevation(dp(2));
+            col.addView(bottomBox, new LinearLayout.LayoutParams(-1, -2));
+            bottomBox.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+                public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+                    if (b - t != ob - ot && onBottom != null) onBottom.run();
+                }
+            });
         }
         // 右下の丸（float）
         View f = layout.floating.isEmpty() ? null : parts.make(layout.floating.get(0), false);
@@ -134,6 +136,32 @@ final class Home {
         }
         showTab(Layouts.T_HISTORY);
         setInset(0);
+    }
+
+    /** 下の帯（履歴・発信・接続先）。 */
+    private LinearLayout buildNav() {
+        LinearLayout n = new LinearLayout(a);
+        n.setOrientation(LinearLayout.HORIZONTAL);
+        n.setBackgroundColor(PANEL);
+        for (final String t : Layouts.TABS) {
+            TextView b = new TextView(a);
+            b.setGravity(Gravity.CENTER);
+            b.setTextSize(T_SMALL);
+            if (Style.regular() != null) b.setTypeface(Style.regular());
+            b.setText(a.getString(t.equals(Layouts.T_HISTORY) ? R.string.m_tab_history : t.equals(Layouts.T_DIAL) ? R.string.m_tab_dial : R.string.m_tab_links));
+            b.setSingleLine(true);
+            b.setEllipsize(TextUtils.TruncateAt.END);
+            b.setBackground(Press.bg(0, 0, PRESSED, 0, dp(RADIUS), 0));
+            b.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    if (Home.this.parts.tabAllowed(t)) showTab(t);
+                }
+            });
+            Press.on(b);
+            n.addView(b, new LinearLayout.LayoutParams(0, -1, 1));
+            navBtns.put(t, b);
+        }
+        return n;
     }
 
     private ScrollView scroller() {
@@ -289,9 +317,16 @@ final class Home {
         }
     }
 
-    /** 下の帯の高さ（新しい版の帯をその上に出す）。 */
-    int navHeight() {
-        return nav == null ? 0 : dp(NAV_H);
+    /** 下の物（操作バーと下の帯）の高さ（新しい版の帯をその上に出す）。まだ測っていなければ下の帯の分。 */
+    int bottomHeight() {
+        if (bottomBox == null) return 0;
+        int hh = bottomBox.getHeight();
+        return hh > 0 ? hh : nav == null ? 0 : dp(NAV_H);
+    }
+
+    /** 下の物の高さが替わった時に呼ぶ物（新しい版の帯の置き場を合わせる）。 */
+    void setBottomListener(Runnable r) {
+        onBottom = r;
     }
 
     /** 今見えている送れる所（試験の「一番下まで送る」）。 */

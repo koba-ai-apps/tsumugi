@@ -12,18 +12,19 @@
 </head>
 <body>
 <main class="ring" id="ring">
-  <div class="head" id="head">
-    <div class="meta" id="meta">
-      <span class="apptag" id="apptag" hidden>LINE</span>
-      <span class="label" id="label">着信</span>
-      <span class="rest" id="rest" hidden>と通話中</span>
-      <span class="timer num" id="timer" hidden>0:00</span>
-    </div>
+  <!-- 状態の帯（kit.css の .kit-band）。鳴っている＝朱「着信中」・通話中＝緑・つなぎ直し＝注意・終わり＝静か「通話終了」 -->
+  <div class="kit-band" id="band" data-level="muted" role="status" aria-label="状態: 接続を確認中">
+    <span class="kit-band-pill num" id="bandPill">接続を確認中</span>
+    <span class="kit-band-msg" id="bandMsg"></span>
+  </div>
+  <div class="mid" id="mid">
+    <span class="apptag" id="apptag">電話</span>
     <span class="name" id="name"></span>
   </div>
+  <!-- 上の段＝「出る」（出た後は空けたまま）・下の段＝「切る」（いつもここ） -->
   <div class="btns" id="btns">
-    <button type="button" class="cut quiet gone" id="cut">切る</button>
-    <button type="button" class="answer primary gone" id="answer">出る</button>
+    <button type="button" class="answer gone" id="answer">出る</button>
+    <div class="low"><button type="button" class="cut gone" id="cut">切る</button></div>
   </div>
 </main>
 <script src="kit.js?k=__K__"></script>

@@ -230,19 +230,20 @@ def shape(m):
 PLUS = [{"k": "disc", "c": [36, 36], "r": 12.5, "col": "badge"},
         {"k": "line", "p": [29.5, 36, 42.5, 36], "w": 4.2, "col": "badge-on"},
         {"k": "line", "p": [36, 29.5, 36, 42.5], "w": 4.2, "col": "badge-on"}]
-SLASH = [{"k": "line", "p": [9, 39, 39, 9], "w": 9.5, "col": "main"},
-         {"k": "line", "p": [9, 39, 39, 9], "w": 4.2, "col": "on"}]
+CROSS = [{"k": "disc", "c": [36, 36], "r": 12.5, "col": "bad"},
+         {"k": "line", "p": [31.2, 31.2, 40.8, 40.8], "w": 4.2, "col": "badge-on"},
+         {"k": "line", "p": [31.2, 40.8, 40.8, 31.2], "w": 4.2, "col": "badge-on"}]
 
 
 def layers(icon, state, tk):
     """印の部品の並び＋様子 → 下から上へ重ねる [(部品, (r, g, b))]。
-    idle＝朱／talk＝緑／nophone＝灰に朱の「＋」（電話をまだ足していない）／offline＝灰に斜めの線（電話から届かない）。"""
+    idle＝朱／talk＝緑／nophone＝灰に朱の「＋」のバッジ（電話をまだ追加していない）／offline＝灰に赤い「×」のバッジ（電話から届かない）。"""
     if state not in STATES:
         raise ValueError(state)
     main = {"idle": tk["accent"], "talk": tk["good"]}.get(state, tk["muted"])
     on = tk["on-accent"] if state in ("idle", "talk") else tk["bg"]
-    col = {"main": main, "on": on, "badge": tk["accent"], "badge-on": tk["on-accent"]}
-    extra = PLUS if state == "nophone" else SLASH if state == "offline" else []
+    col = {"main": main, "on": on, "badge": tk["accent"], "badge-on": tk["on-accent"], "bad": tk.get("bad", tk["accent"])}
+    extra = PLUS if state == "nophone" else CROSS if state == "offline" else []
     return [(m, col[m["col"]]) for m in list(icon) + extra]
 
 

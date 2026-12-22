@@ -3,10 +3,10 @@ package io.github.kobaaiapps.style;
 /**
  * 1.31（11/10「文字の大きさ、フォント、配色などにもこだわって」「ui の方向が決まったら、他のアプリ、web ページやアプリにも波及させて」）:
  * 字と色の役（名前の付いた役）。Android に頼らない＝試験で字と地のコントラストを確かめる（WCAG 2.x の比・字 4.5 以上・大きな字と操作部品の輪郭 3 以上）。
- * 2026-12-04（画面の決まり 7本柱改修）: 操作部品の輪郭色 controlLine（card・pad・bg のどれに対しても 3.0 以上）を追加し、
+ * 2026-12-04（UI の決まり 7本柱改修）: 操作部品の輪郭色 controlLine（card・pad・bg のどれに対しても 3.0 以上）を追加し、
  * 暗い画面の muted を主ラベル（fg）と明度差がはっきり出る濃さに調整（4.5 以上は維持）。
  *
- * 色の役: bg＝地（明るい地は和紙の色・#f3efe7）・card＝カード・line＝区切り線・controlLine＝操作部品の枠（スイッチ OFF・入力欄・小ボタン）・
+ * 色の役: bg＝地（明るい地は和紙の色・別の自作アプリ と同じ #f3efe7）・card＝カード・line＝区切り線・controlLine＝操作部品の枠（スイッチ OFF・入力欄・小ボタン）・
  * fg＝字・muted＝薄い字（見出し・要約・補足）・accent＝強め（釦の塗り・ON の印）・accentText＝強めの字（地の上の字）・onAccent＝強めの上の字・
  * good＝成功・bad＝失敗・warn＝注意・pad＝窪み枠や触る面・pressed＝押している間。状態の色（good・bad）は強め（accent）と別の色にする。
  * 字の役（sp）: head＝頁の帯の見出し・name＝行の名前・sum＝要約／説明・small＝添え・button＝本体の大きな釦・key＝キーの釦・
@@ -151,6 +151,40 @@ public final class Tokens {
      * 状態の帯（成功 good・失敗 bad の塗り）の上の字＝どの組も白（画面の決まり「色の帯の上の字は白が基本」・試験は白と good／bad で 4.5 以上）。
      */
     public static final int ON_STATUS = 0xFFFFFFFF;
+
+    /**
+     * 寸法（dp・2026-12-18 つむぎの画面刷新・段 A）。押す物は 画面の決まり の 44 以上。角丸はここに入れない（見た目の組ごとの角丸を使う）。
+     * Web の kit.css（.kit-band）も同じ数字。
+     */
+    public static final class Dims {
+        private Dims() {
+        }
+
+        /** 状態の帯の高さ（最小・字が大きめの設定では中身に合わせて伸びる）。 */
+        public static final int band = 44;
+        /** 状態のピルの高さ。 */
+        public static final int pill = 28;
+        /** 状態の点の直径。 */
+        public static final int dot = 8;
+        /** 一覧の行の最小の高さ。 */
+        public static final int listRowMin = 64;
+        /** 丸バッジの直径。 */
+        public static final int badge = 36;
+        /** 設定の行の最小の高さ。 */
+        public static final int setRowMin = 56;
+        /** 主ボタンの高さ。 */
+        public static final int primary = 56;
+        /** 主ボタン（着信の「出る」など目立たせる物）の高さ。 */
+        public static final int primaryTall = 64;
+        /** 副ボタンの高さ。 */
+        public static final int secondary = 48;
+        /** 控えめなボタンの高さ。 */
+        public static final int quiet = 44;
+        /** 通知（下に重ねるバナー）の高さ。 */
+        public static final int toastH = 44;
+        /** 大きな間（上の段と下の段の間など）。 */
+        public static final int gapBig = 16;
+    }
 
     /**
      * 2026-11-28（つむぎの公開版の既定の見た目・使う人の決め「公開版は Material」）: Google の Material の色（地は薄い青みの白・強めは Google の青）。
