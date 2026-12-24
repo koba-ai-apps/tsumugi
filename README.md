@@ -2,16 +2,42 @@
 
 [日本語](#日本語) ・ [English](#english)
 
+<img src="docs/tsumugi-ringing.png" alt="スマホにかかってきた電話が、別のスマホと PC で同時に鳴っている見本の画面">
+
+親機にかかってきた電話が、受信端末（左）と PC（右）で同時に鳴っている所 ／ An incoming call ringing on a handset (left) and a PC (right) at the same time
+
+<img src="docs/tsumugi-talking.png" alt="受信端末で出て話している見本の画面。PC は待ち受けに戻っている">
+
+受信端末で出て話している所。PC は待ち受けに戻り、履歴に残ります ／ Answered on the handset; the PC goes back to standby and logs the call
+
+（見本の画面です。名前と番号は架空です ／ Sample screens with made-up names and numbers）
+
 ## 日本語
 
-つむぎは、Android の電話（**回線の電話**＝アプリの画面では「親機」）にかかってきた着信を、同じネットワーク（同じ Wi-Fi や Tailscale）の中にある **PC** や **別の Android の電話（受け手＝画面では「受信端末」）** で鳴らし、
-そこで出て話せるようにする道具です。最初に出た1台が繋がり、ほかは鳴り止みます。通話は録音もできます（**既定は切**・使う人の責任で入れる＝下の「録音」）。
-PC と受信端末を合わせて、画面では「接続先」と呼びます。
+つむぎは、Android の電話（**親機**）にかかってきた着信を、同じ Wi-Fi や Tailscale の中にある **PC** や **別の Android（受信端末）** でも鳴らし、
+そこで出て話せるようにするアプリです。最初に出た1台がつながり、ほかは鳴り止みます。PC と受信端末を合わせて、画面では「接続先」と呼びます。
+
+### 特徴
+- **親機が手元に無くても出られる**: 家や職場の PC（Windows）や、別の Android で出て話せます。
+- **作り手のサーバーを通らない**: 声は同じネットワーク（Wi-Fi・Tailscale）の中だけを通ります。Android の受信端末を使う時だけ、自分で動かす小さな中継が要ります。
+- **受信端末からも電話をかけられる**: 許した受信端末からは、親機の回線で発信できます（既定は切）。
+- **通話の録音**: 親機で話した通話も、接続先で出た通話も録音できます（既定は切・使う人の責任で＝下の「録音」）。
+- **MediaTek の Android も親機にできます**（1.1.2 から）。
+- **LINE・WhatsApp・Telegram の着信の取り次ぎ**（テスト段階・既定は切）。
+- 無料・広告なし・MIT ライセンス。
+
+### 使い方
+1. 親機にする Android（Android 14 以上）に [Shizuku](https://shizuku.rikka.app/) を入れて、起こしておきます。
+2. [Releases](https://github.com/koba-ai-apps/tsumugi/releases/latest) から `tsumugi-<版>.apk` をダウンロードし、親機に入れます。受信端末にする Android（Android 11 以上）にも同じ apk を入れます。
+3. 親機でつむぎを開き、「この端末の役割」を「親機（回線）」にして、初期設定の手順（Shizuku の権限・電話の権限）を上から進めます。
+4. PC で受ける時は、下の「PC の受け手の入れ方」で PC の受け手を入れ、PC に出た QR を親機の ⚙ ›「接続先」›「＋ QR で追加」で読み取ります。
+5. 受信端末で受ける時は、中継を用意してから（下の「要る物」）、受信端末に出た QR を同じように読み取ります。
 
 ### 名前の由来
 「つむぎ」は、糸を紡ぐ「紡ぎ」と、その糸で織る絹織物「紬（つむぎ）」から取りました。離れた所にある電話と PC・別の電話を、一本の糸を紡いでつなぐように、着信を受け渡すアプリという意味です。
 アイコンは、縦糸と横糸を交互にくぐらせた平織りの「井桁（いげた）」です。墨の縦糸が回線の電話、朱の横糸が受け手で、糸が交わる所が「つながって話せる」所を表しています。
 
+### 中身
 - 回線の電話のアプリ … `android-callbridge/`（`src/`・Gradle を使わない `build.sh`）
 - PC の受け手（Windows） … `android-callbridge/pc/`（画面は日本語だけ）
 - 中継 … `android-callbridge/relay/`（Android の受信端末を使う時に要る・回線の電話が外に居る時も。PC の受け手だけなら要らない）
@@ -98,14 +124,30 @@ LINE・WhatsApp・Telegram の音声通話を受け手へ取り次ぐ機能が�
 
 ## English
 
-Tsumugi forwards incoming calls on an Android phone (the **line phone**, called the "base phone" on screen) to a **PC** or **other Android phones (receivers, called "handsets" on screen)** on the same network (same Wi-Fi or Tailscale),
-so you can answer and talk there. The first device to answer gets the call; the others stop ringing. Calls can also be recorded
-(**off by default** — you turn it on and you are responsible for it; see "Recording"). PCs and handsets together are called "devices" on screen.
+Tsumugi rings calls that come in on an Android phone (the **base phone**) on a **PC** or **another Android phone (a handset)** on the same network (same Wi-Fi or Tailscale),
+so you can answer and talk there. The first device to answer gets the call; the others stop ringing. PCs and handsets together are called "devices" on screen.
+
+### Features
+- **Answer without the base phone in hand**: pick up on a Windows PC or another Android phone at home or at work.
+- **No developer server**: call audio stays inside your own network (Wi-Fi, Tailscale). Android handsets need a small relay that you run yourself.
+- **Call out from a handset**: allowed handsets can place calls on the base phone's line (off by default).
+- **Call recording**: calls on the base phone and calls answered on a device (off by default; your responsibility — see "Recording").
+- **MediaTek phones can be the base phone** (since 1.1.2).
+- **LINE, WhatsApp and Telegram call forwarding** (test stage, off by default).
+- Free, no ads, MIT license.
+
+### Getting started
+1. On the Android phone that will be the base phone (Android 14+), install and start [Shizuku](https://shizuku.rikka.app/).
+2. Download `tsumugi-<version>.apk` from [Releases](https://github.com/koba-ai-apps/tsumugi/releases/latest) and install it on the base phone. Install the same apk on handsets (Android 11+).
+3. Open Tsumugi on the base phone, set the device role to the base phone, and follow the setup steps from the top (Shizuku permission, phone permissions).
+4. To answer on a PC, install the PC receiver ("Installing the PC receiver" below) and scan the QR code it shows with ⚙ › Devices › + Add with QR on the base phone.
+5. To answer on a handset, set up a relay first ("Requirements" below), then scan the QR code shown on the handset the same way.
 
 ### About the name
 "Tsumugi" comes from the Japanese *tsumugi* (紡ぎ), spinning thread, and *tsumugi* (紬), a traditional silk woven from that thread. Like spinning a single thread between them, the app passes your calls between a phone and your PC or another phone.
 The icon is an *igeta* (井桁) plain weave: two black warp threads (the line phone) and two vermilion weft threads (the receivers) passing over and under each other; where the threads cross is where you are connected and can talk.
 
+### What's inside
 - Line phone app … `android-callbridge/` (`src/`, Gradle-free `build.sh`)
 - PC receiver (Windows) … `android-callbridge/pc/` (its window is Japanese only)
 - Relay … `android-callbridge/relay/` (required for Android receivers, and when the line phone is away from the network; not needed for PC receivers only)
