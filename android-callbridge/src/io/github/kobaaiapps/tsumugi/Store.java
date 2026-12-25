@@ -168,6 +168,27 @@ final class Store {
     }
 
     /** 録音の取り方: false＝重ね録り（既定）・true＝VOICE_CALL を同時に開く（試し）。 */
+    /**
+     * 1.1.4: Shizuku の UserService で係が起きなかった時に、係を自分で起こす道へ切り替えた印（MediaTek 以外の端末の逃げ道）。
+     * 自分で起こす道でも起きなければ消す（次は UserService から試し直す）。
+     */
+    static boolean ownStart(Context c) {
+        return prefs(c).getBoolean("own_start", false);
+    }
+
+    static void ownStart(Context c, boolean on) {
+        prefs(c).edit().putBoolean("own_start", on).apply();
+    }
+
+    /** 試し（試験用に組んだ版だけ）: UserService が起きない端末のふりをする。 */
+    static boolean testUsFail(Context c) {
+        return TestBuild.ON && prefs(c).getBoolean("test_us_fail", false);
+    }
+
+    static void testUsFail(Context c, boolean on) {
+        prefs(c).edit().putBoolean("test_us_fail", on).apply();
+    }
+
     static boolean recVoiceCall(Context c) {
         return prefs(c).getBoolean("rec_vc", false);
     }
@@ -286,8 +307,22 @@ final class Store {
         return prefs(c).getString("last_ring", "");
     }
 
+    /** Android の系の値（android.os.SystemProperties・読めなければ ""）。 */
+    private static String sysProp(String key) {
+        try {
+            Object v = Class.forName("android.os.SystemProperties").getMethod("get", String.class).invoke(null, key);
+            return v == null ? "" : v.toString().trim();
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
     static String phoneName() {
         String m = android.os.Build.MODEL == null ? "phone" : android.os.Build.MODEL;
+        if (TestBuild.ON) {   // 見本の写し（hp-shots/tsumugi）: 試験用に組んだ版だけ、adb の setprop debug.callbridge.model で機種名を仮の名前に替えられる
+            String t = sysProp("debug.callbridge.model");
+            if (!t.isEmpty()) m = t;
+        }
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < m.length() && b.length() < 32; i++) {
             char ch = m.charAt(i);

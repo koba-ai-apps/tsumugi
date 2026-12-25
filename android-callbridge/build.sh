@@ -33,9 +33,9 @@ MIN_SDK=30      # 受け手の役は Android 11 から。回線の役は 14 以�
                 # 版で分ける呼び出しは recv/Ver.java に集める（Gradle の検査が無い＝新しい部品を古い電話で呼ぶと落ちて初めて分かる）
 TARGET_SDK=34
 # 版を上げる時はこの2行の既定を書き換える（環境の CALLBRIDGE_VERSION_CODE・CALLBRIDGE_VERSION_NAME で一時に替えてもよい）
-VERSION_CODE="${CALLBRIDGE_VERSION_CODE:-37}"
+VERSION_CODE="${CALLBRIDGE_VERSION_CODE:-38}"
 # ★版の名前は「数字.数字」か「数字.数字.数字」だけ（配り口と android-common の Update.java が英字を断る＝0.4b は配れなかった・11/25）
-VERSION_NAME="${CALLBRIDGE_VERSION_NAME:-1.1.3}"
+VERSION_NAME="${CALLBRIDGE_VERSION_NAME:-1.1.4}"
 # 0.5.9: 試験用に組む（CALLBRIDGE_TEST=1）＝試験の口（回線の居場所・直の口の網）が効く版。版の名前の後ろに -test が付く
 # ＝配る台本（android-common/publish-apk.sh）は版の名前を数字だけで読むので、この apk は読めずに断る（試験の版を配らない）。エミュレーターだけで使う。
 TEST_BUILD=false

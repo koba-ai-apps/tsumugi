@@ -158,6 +158,9 @@ public final class RecvTestReceiver extends BroadcastReceiver {
                 io.github.kobaaiapps.tsumugi.LineSpy.targetFromTest(app, v);
                 out = "voiptarget=" + (v == null || v.isEmpty() ? "LINE" : v);
             }
+        } else if ("ownstart".equals(d)) {
+            // 1.1.4 試し: v＝on/off（自分で起こす印）・usfail/usok（UserService が起きない端末のふり＝試験用に組んだ版だけ効く）・空＝今の印
+            out = io.github.kobaaiapps.tsumugi.Shell.testOwn(app, i.getStringExtra("v"));
         } else if ("log".equals(d)) {
             out = tail(app, i.getIntExtra("n", 4000));
         } else if ("uifake".equals(d)) {

@@ -133,6 +133,7 @@ public final class Shell {
         final Context app = ctx.getApplicationContext();
         final boolean[] done = new boolean[1];
         final Runnable[] cleanup = new Runnable[1];
+        final boolean[] fellBack = new boolean[1];
         final Got once = new Got() {
             @Override
             public void on(final IBinder b, final String why) {
@@ -158,6 +159,10 @@ public final class Shell {
                 if (b != null && b.pingBinder()) {
                     cached = b;
                     Store.shellVer(app, ver(app));
+                    if (fellBack[0] && !Store.ownStart(app)) {
+                        Store.ownStart(app, true);
+                        android.util.Log.w("callbridge", "自分で起こす道で係が起きた＝この端末は次から自分で起こす");
+                    }
                     once.on(b, null);
                 } else {
                     once.on(null, NO_BIND);
@@ -191,8 +196,8 @@ public final class Shell {
                         once.on(null, NO_HOLD);
                         return;
                     }
-                    if (Starter.needed()) ownBind(app, conn);
-                    else Shizuku.bindUserService(args(app), conn);
+                    if (Starter.needed() || Store.ownStart(app)) ownBind(app, conn);
+                    else if (!Store.testUsFail(app)) Shizuku.bindUserService(args(app), conn);   // 試しのふりの時は呼ばない＝時間切れで逃げ道へ
                 } catch (Throwable t) {
                     once.on(null, NO_BIND);
                 }
@@ -207,6 +212,24 @@ public final class Shell {
         MAIN.postDelayed(new Runnable() {
             @Override
             public void run() {
+                if (done[0]) return;
+                boolean own = Starter.needed() || Store.ownStart(app);
+                // 1.1.4 逃げ道: Shizuku は動いて許しもあるのに UserService で係が起きない（MediaTek 以外でも Android の更新で起きうる）
+                // ＝自分で起こす道を1回試す。起きればこの端末は次から自分で起こす（Store.ownStart）。
+                if (!own && granted() && !hold(app)) {
+                    android.util.Log.w("callbridge", "UserService で係が起きない＝自分で起こす道を試す");
+                    fellBack[0] = true;
+                    ownBind(app, conn);
+                    MAIN.postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (!done[0]) once.on(null, NO_BIND);
+                        }
+                    }, OWN_WAIT_MS + 2000);
+                    return;
+                }
+                // 自分で起こす道に切り替えた端末で、それでも起きない＝印を消す（次は UserService から試し直す）
+                if (own && !Starter.needed() && granted()) Store.ownStart(app, false);
                 once.on(null, running() ? NO_BIND : NO_SHIZUKU);
             }
         }, timeoutMs);
@@ -387,6 +410,13 @@ public final class Shell {
                 }, "cb-testwav").start();
             }
         });
+    }
+
+    /** 試し（RecvTestReceiver の ownstart からだけ）: 自分で起こす印と、UserService が起きない端末のふり。 */
+    public static String testOwn(Context c, String v) {
+        if ("on".equals(v) || "off".equals(v)) Store.ownStart(c, "on".equals(v));
+        if ("usfail".equals(v) || "usok".equals(v)) Store.testUsFail(c, "usfail".equals(v));
+        return "own=" + Store.ownStart(c) + " usfail=" + Store.testUsFail(c);
     }
 
     /** このアプリが今、生きている係と結んでいるか（起こさずに見る）。 */
